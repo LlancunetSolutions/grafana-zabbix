@@ -32,6 +32,18 @@ node build.cjs
 node test.cjs
 ```
 
+## Consola en Zabbix (widget Network)
+
+`widget.html` muestra la consola de OLT y de radioenlaces dentro de Zabbix con el widget **Network** de
+**LAKA Soluciones Tecnológicas** (GPLv3), adaptado por Llancunet Solutions. Se ejecuta el JavaScript y el CSS reales
+del widget (`vendor/laka-network/`, con su licencia); el HTML lo generó su propio controlador PHP a partir de datos
+ficticios con las mismas claves que crean las plantillas. Para regenerarlo hace falta PHP 8.3 y la carpeta `ui/` del
+código fuente de Zabbix 7.4:
+
+```
+PHP_BIN=<php> ZABBIX_UI=<zabbix/ui> WIDGET_DIR=<laka-network-switch> node widget/build-widget.cjs
+```
+
 ## Contacto
 
 Llancunet Solutions · https://github.com/LlancunetSolutions

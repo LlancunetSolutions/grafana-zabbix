@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget Network · Llancunet Solutions</title>
+<meta name="description" content="Consola de OLT y radioenlaces dentro de Zabbix con el widget Network, con datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/laka-network/widget.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f5,#111217);--panel:light-dark(#ffffff,#181b1f);--line:light-dark(#dcdee2,#2c3235);--ink:light-dark(#24292e,#d8d9da);--mute:light-dark(#6e7178,#8e8e9a);--brand:light-dark(#1f60c4,#5794f2);--top:light-dark(#ffffff,#0b0c0e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--brand)}
+.top{position:sticky;top:0;z-index:20;background:var(--top);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;padding:8px max(2vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.brand small{font-weight:400;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:500;border:1px solid transparent;background:none;color:var(--mute);padding:6px 12px;border-radius:6px;cursor:pointer;text-decoration:none}
+.tabs button[aria-selected=true]{background:color-mix(in srgb,var(--brand) 16%,transparent);color:var(--ink);border-color:color-mix(in srgb,var(--brand) 40%,transparent)}
+.back{margin-left:auto;white-space:nowrap}
+main{padding:16px max(2vw,16px) 24px}
+h1{font-size:20px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 12px;max-width:110ch}
+.credit{font-size:13px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 12px;margin:0 0 14px;max-width:110ch}
+.dashboard-widget{max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dashboard-widget-head{padding:8px 12px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;color:var(--mute)}
+.dashboard-grid-widget-contents{height:max(640px,calc(100vh - 230px));overflow:auto}
+.widget[hidden]{display:none}
+.foot{color:var(--mute);font-size:12px;margin-top:20px;border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+@media (max-width:700px){.brand small{display:none}.back{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet Solutions <small>Zabbix · widget Network</small></div>
+    <nav class="tabs" role="tablist" aria-label="Tableros">
+      <button type="button" role="tab" data-widget="olt" aria-selected="true">OLT</button>
+      <button type="button" role="tab" data-widget="radio" aria-selected="false">Radioenlaces</button>
+    </nav>
+    <a class="back" href="./">← Tableros de Grafana</a>
+  </div>
+</header>
+<main>
+  <h1 id="title">OLT dentro de Zabbix</h1>
+  <p class="lead" id="lead"></p>
+  <p class="credit">Widget <strong>Network</strong> de <strong>LAKA Soluciones Tecnológicas</strong> (autor: Willian Tola), licencia
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html" rel="noopener">GPLv3</a>, adaptado por Llancunet Solutions para sus OLT y radioenlaces.
+    Su JavaScript y su CSS se usan sin cambios (<a href="vendor/laka-network/">código y licencia</a>); el HTML lo generó el propio
+    widget a partir de datos inventados. Las gráficas usan historial ficticio generado en tu navegador.</p>
+  <section class="dashboard-widget widget" id="w-olt"><div class="dashboard-widget-head">Dashboard «Red de acceso» · OLT</div><div class="dashboard-grid-widget-contents"></div></section>
+  <section class="dashboard-widget widget" id="w-radio" hidden><div class="dashboard-widget-head">Dashboard «Red de acceso» · Radioenlaces</div><div class="dashboard-grid-widget-contents"></div></section>
+  <p class="foot"><strong>Llancunet Solutions</strong> · <a href="https://github.com/LlancunetSolutions" rel="noopener">github.com/LlancunetSolutions</a><br>
+    Demostración con datos ficticios: ningún equipo real está conectado a esta página. Las acciones que en Zabbix guardan
+    cambios (por ejemplo, editar la topología) no están disponibles aquí.</p>
+</main>
+<script>
+// Tema de Zabbix según el del sistema: el widget lo lee del atributo theme de <html>.
+(function () {
+  const media = matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => document.documentElement.setAttribute('theme', media.matches ? 'dark-theme' : 'blue-theme');
+  apply();
+  media.addEventListener?.('change', apply);
+})();
+</script>
+<script src="widget/demo-data.js"></script>
+<script src="widget/runtime.js"></script>
+<script src="vendor/laka-network/class.widget.js"></script>
+<script>
+// Las clases declaradas en otro script son globales pero no propiedades de window.
+window.CWidgetLakaNetworkSwitch = CWidgetLakaNetworkSwitch;
+(function () {
+  const TEXT = {
+    olt: ['OLT dentro de Zabbix', 'Tres OLT Huawei con sus puertos GPON, el estado y la señal de cada ONT, las causas de caída y el tráfico. La OLT Centro tiene una falla activa: un ramal del PON GPON 0/7/9 sin señal (9 ONT). Abre un equipo, un puerto PON o una ONT para ver el detalle y sus gráficas.'],
+    radio: ['Radioenlaces dentro de Zabbix', 'Los tres enlaces troncales (dos Wave Long-Range y un airFiber 5XHD) con señal local y remota, SNR o nivel frente al ideal, capacidad, modulación, distancia y tráfico. Elige un enlace para ver el AP y la STA y sus gráficas.']
+  };
+  const mounted = {};
+  const show = id => {
+    for (const tab of document.querySelectorAll('[data-widget]')) tab.setAttribute('aria-selected', String(tab.dataset.widget === id));
+    for (const w of document.querySelectorAll('.widget')) w.hidden = w.id !== 'w-' + id;
+    document.getElementById('title').textContent = TEXT[id][0];
+    document.getElementById('lead').textContent = TEXT[id][1];
+    if (!mounted[id]) mounted[id] = window.mountWidget(id, document.getElementById('w-' + id));
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  };
+  for (const tab of document.querySelectorAll('[data-widget]')) tab.addEventListener('click', () => show(tab.dataset.widget));
+  show(location.hash === '#radio' ? 'radio' : 'olt');
+})();
+</script>
+</body>
+</html>
