@@ -1,0 +1,46 @@
+// Prueba de humo de index.html sin navegador: ejecuta el script con un DOM mínimo simulado y recorre las vistas.
+// Uso: node test.cjs
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const script = page.match(/<script>\n([\s\S]*)<\/script>/)[1];
+// Marca anterior del widget de Zabbix: la demo es de Llancunet y no debe mencionarla.
+const OLD_BRAND = new RegExp(String.fromCharCode(108, 97, 107, 97), 'i');
+assert.ok(!OLD_BRAND.test(page), 'la demo no debe mencionar la marca anterior');
+
+const elements = new Map(), written = [];
+function element(key) {
+  if (elements.has(key)) return elements.get(key);
+  const el = {key, dataset: {}, hidden: false, value: '', clientWidth: 640, clientHeight: 180, _html: '', textContent: '',
+    classList: {toggle() {}, add() {}, remove() {}}, style: {}, addEventListener() {}, setAttribute() {},
+    querySelector: sel => element(key + ' ' + sel), querySelectorAll: () => []};
+  Object.defineProperty(el, 'innerHTML', {get: () => el._html, set: v => { el._html = v; written.push([key, v]); }});
+  elements.set(key, el);
+  return el;
+}
+const location = {hash: ''};
+const listeners = {};
+const sandbox = {
+  document: {getElementById: id => element('#' + id), querySelector: sel => element(sel), querySelectorAll: () => [],
+    documentElement: {dataset: {}}},
+  location, addEventListener: (type, fn) => { listeners[type] = fn; }, window: {scrollTo() {}},
+  matchMedia: () => ({matches: true, addEventListener() {}}), setInterval() {}, ResizeObserver: class { observe() {} disconnect() {} },
+  Date, Math, Number, String, JSON, Array, Object, Set, Map, console
+};
+new Function(...Object.keys(sandbox), script)(...Object.values(sandbox));
+for (const view of ['radioenlaces', 'olt', 'olt-detalle', 'plantillas', 'inicio']) {
+  location.hash = '#' + view;
+  listeners.hashchange();
+}
+const text = key => (elements.get(key) || {})._html || (elements.get(key) || {}).textContent || '';
+assert.match(text('#home-stats'), /OLT monitoreadas/);
+assert.match(text('#radio'), /enlaces arriba|Revisar/);
+assert.match(text('#radio'), /Centro ↔ Norte/);
+assert.match(text('#radio'), /Nivel vs\. ideal/);
+assert.match(text('#olt-rows'), /OLT Centro/);
+assert.match(text('#ont-table tbody'), /Abonado \d+/);
+assert.match(text('#tpl'), /MA5800-X7/);
+assert.ok(!written.some(([, v]) => /undefined|NaN/.test(v.replace(/data-[a-z-]+="[^"]*"/g, ''))), 'hay "undefined" o "NaN" en el HTML: ' +
+  (written.find(([, v]) => /undefined|NaN/.test(v)) || [''])[0]);
+console.log('título OLT:', elements.get('#olt-title').textContent);
+console.log('radioenlaces:', text('#radio').match(/<h1[^>]*>([^<]*)/)[1]);
+console.log('PASS: las cinco vistas se generan sin errores, sin "undefined" ni "NaN" y sin mencionar la marca anterior.');

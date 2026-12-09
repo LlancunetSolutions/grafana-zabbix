@@ -1,0 +1,36 @@
+# Llancunet · Monitoreo de red con Zabbix y Grafana
+
+Demostración interactiva del monitoreo de la red de acceso de un proveedor de internet: OLT GPON y radioenlaces
+troncales, con plantillas de Zabbix por modelo de equipo y tableros de Grafana.
+
+**Ver la demo:** https://hectorurrea1308.github.io/zabbix-grafana-demo/
+
+Todos los datos son ficticios y se generan en el navegador: nodos, abonados, direcciones IP (rango de documentación
+192.0.2.0/24) y valores. Ningún equipo real está conectado a esta página.
+
+## Qué muestra
+
+| Vista | Contenido |
+|---|---|
+| Inicio | Resumen de toda la red: OLT, ONT en línea y fuera de línea, radioenlaces y peor Rx. |
+| Radioenlaces | Panel HTML de Grafana (Business Text): trayecto de torre a torre, señal de AP y STA sobre la escala de umbrales, SNR o nivel frente a la potencia ideal, capacidad, MCS, tráfico y gráficas de 24 h. |
+| OLT · Resumen | Una fila por OLT: total de ONT, en línea, fuera de línea, dying gasp, Rx bajo, peor Rx, evolución de 24 h y fuera de línea por PON. |
+| OLT · Detalle | Una OLT y un PON: comparación entre PON, tabla de abonados con estado, Rx de la ONT y en la OLT y distancia, y el Rx de cada ONT en 24 h. |
+| Plantillas Zabbix | Catálogo de plantillas por modelo: Huawei MA5608T / MA5683T / MA5800-X7, VSOL V1600G1B / GS / GT, Ubiquiti Wave y airFiber 5XHD, MikroTik. |
+
+## Cómo está hecha
+
+- `src/template.html`: la página (HTML, CSS y JavaScript sin dependencias, salvo la tipografía Inter).
+- `src/radio-panel.js` y `src/radio-panel.css`: el mismo código del panel de radioenlaces que corre en Grafana con
+  Business Text; en la demo recibe series ficticias con la forma de la fuente de datos de Zabbix.
+- `build.cjs`: genera `index.html`.
+- `test.cjs`: prueba de humo sin navegador (recorre las vistas y busca valores vacíos).
+
+```
+node build.cjs
+node test.cjs
+```
+
+## Contacto
+
+Llancunet.

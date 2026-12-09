@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Llancunet · Monitoreo de red</title>
+<meta name="description" content="Demostración de monitoreo de OLT GPON y radioenlaces con Zabbix y Grafana, con datos ficticios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: consola de NOC de un proveedor de internet, lo que el cliente verá en su pared de monitores
+   IDEA un Grafana real: barra superior, selector de tableros, paneles oscuros con umbrales verde/ámbar/rojo
+   PICTURE cada vista abre con su panel principal completo (radioenlaces dibujados de torre a torre, filas por OLT)
+   COLOUR fondo y paneles de Grafana, verde/ámbar/rojo de umbrales, azul de marca para tráfico y navegación
+   TYPE Inter 700 para cifras y títulos + Inter para texto
+   LAYOUT barra superior con pestañas; contenido a lo ancho; en teléfono una columna y pestañas desplazables */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f5,#111217);--panel:light-dark(#ffffff,#181b1f);--line:light-dark(#dcdee2,#2c3235);--ink:light-dark(#24292e,#d8d9da);--mute:light-dark(#6e7178,#8e8e9a);--ok:light-dark(#1a7f37,#73bf69);--warn:light-dark(#c4620a,#ff9830);--bad:light-dark(#d1253c,#f2495c);--brand:light-dark(#1f60c4,#5794f2);--top:light-dark(#ffffff,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:var(--brand)}
+.top{position:sticky;top:0;z-index:5;background:var(--top);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:16px;padding:8px max(2vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.brand svg{flex:none}
+.brand small{font-weight:400;color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.tabs a{padding:8px 12px;border-radius:4px;color:var(--mute);text-decoration:none;white-space:nowrap;font-weight:500}
+.tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--line) 50%,transparent)}
+.tabs a.on{color:var(--ink);background:color-mix(in srgb,var(--brand) 16%,transparent)}
+.live{font-size:12px;color:var(--mute);white-space:nowrap}
+.live b{color:var(--ok)}
+.demo{background:color-mix(in srgb,var(--warn) 14%,var(--top));color:var(--ink);font-size:12px;padding:5px max(2vw,16px)}
+main{padding:16px max(2vw,16px,env(safe-area-inset-left,0px)) 40px;max-width:1600px;margin:0 auto}
+.view[hidden]{display:none!important}
+h1{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px}
+.lead{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.grid{display:grid;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.panel h3{font-size:13px;font-weight:600;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.panel h3 span{font-weight:400;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat span{display:block;color:var(--mute);font-size:12px}
+.stat b{font-size:28px;letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+@media(max-width:900px){.row{grid-template-columns:minmax(0,1fr)}}
+.olt{margin-bottom:22px}
+.olt>h2{font-size:17px;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.olt>h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.olt>h2 a{margin-left:auto;font-size:13px;font-weight:500}
+.fig{position:relative;height:180px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:12px Inter,sans-serif;fill:var(--mute)}
+.bars{display:grid;gap:4px;max-height:180px;overflow:auto;padding-right:4px}
+.bars div{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12px}
+.bars i{display:block;height:12px;border-radius:2px;background:var(--line)}
+.bars i b{display:block;height:100%;border-radius:2px}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pick{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
+.pick label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:200px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:500;cursor:pointer;user-select:none}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.chip.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}.chip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent)}.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.tpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.tpl .panel h3{font-size:15px}
+.tpl ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
+.tpl li{margin:2px 0}
+.tag{display:inline-block;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:0 8px;margin:4px 4px 0 0}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch;margin:14px 0}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow .panel b{display:block;font-size:15px;margin-bottom:2px}
+.flow .panel p{margin:0;color:var(--mute);font-size:13px}
+.flow .panel{border-top:3px solid var(--brand)}
+.foot{color:var(--mute);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+/*RADIO_CSS*/
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet <small>Monitoreo de red</small></div>
+    <nav class="tabs" id="tabs">
+      <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
+    </nav>
+    <span class="live">● <b>en vivo</b> · actualizado <span id="clock">—</span></span>
+  </div>
+  <div class="demo">Demostración con datos ficticios: nodos, abonados, direcciones IP y valores son simulados. Así se ve la solución sobre Zabbix 7.4 y Grafana 13 en una red real.</div>
+</header>
+
+<main>
+  <section class="view" id="v-inicio">
+    <h1 id="home-title">Toda la red de acceso en un vistazo</h1>
+    <p class="lead">Plantillas de Zabbix por modelo de equipo que leen por SNMP las OLT GPON y los radioenlaces troncales, y tableros de Grafana que convierten esas lecturas en estado de servicio: qué abonados están caídos, qué PON tuvo un corte, qué enlace pierde señal.</p>
+    <div class="stats" id="home-stats"></div>
+    <div class="flow">
+      <div class="panel"><b>Equipos</b><p>OLT Huawei MA5608T, MA5683T y MA5800-X7; OLT VSOL V1600G1B, GS y GT; radios Ubiquiti Wave y airFiber 5XHD; routers MikroTik.</p></div>
+      <div class="panel"><b>Plantillas Zabbix</b><p>Una por modelo. Lecturas SNMP agrupadas: una consulta por tabla, no una por abonado. Miles de ONT sin saturar el servidor.</p></div>
+      <div class="panel"><b>Resumen por OLT y PON</b><p>Total, en línea, fuera de línea, dying gasp, Rx bajo y peor Rx, calculados en Zabbix sobre la misma lectura.</p></div>
+      <div class="panel"><b>Tableros Grafana</b><p>Resumen por OLT, detalle por PON con cada abonado, y panel de radioenlaces con señal en cada extremo.</p></div>
+    </div>
+    <div class="row">
+      <div class="panel"><h3>ONT en línea, toda la red <span>últimas 24 h</span></h3><div class="fig" data-chart="home-online"></div></div>
+      <div class="panel"><h3>Fuera de línea por OLT <span>ahora</span></h3><div class="bars" id="home-bars"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-radioenlaces">
+    <div class="lr" id="radio"></div>
+  </section>
+
+  <section class="view" id="v-olt">
+    <h1 id="olt-title">OLT</h1>
+    <p class="lead">Una fila por OLT con los indicadores de las plantillas: fuera de línea incluye dying gasp; Rx verde desde −25 dBm, ámbar hasta −27 y rojo por debajo.</p>
+    <div id="olt-rows"></div>
+  </section>
+
+  <section class="view" id="v-olt-detalle">
+    <h1 id="det-title">Detalle de OLT</h1>
+    <div class="pick">
+      <label>OLT<select id="sel-olt"></select></label>
+      <label>PON<select id="sel-pon"></select></label>
+      <label>Buscar abonado<input id="sel-q" type="search" placeholder="Nombre o número"></label>
+    </div>
+    <div class="stats" id="det-stats"></div>
+    <div class="row">
+      <div class="panel"><h3>Fuera de línea por PON <span>ahora</span></h3><div class="bars" id="det-off"></div></div>
+      <div class="panel"><h3>Peor Rx por PON <span>dBm</span></h3><div class="bars" id="det-rx"></div></div>
+    </div>
+    <div class="row">
+      <div class="panel"><h3 id="pon-head">ONT del PON</h3><div class="scroll" style="max-height:420px"><table id="ont-table"><thead><tr><th data-k="name">Abonado</th><th data-k="id">ONT</th><th data-k="st">Estado</th><th data-k="rx">Rx ONT</th><th data-k="olt">Rx OLT</th><th data-k="km">Distancia</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="panel"><h3>Rx de las ONT del PON <span>últimas 24 h, dBm</span></h3><div class="fig" style="height:400px" data-chart="pon-rx"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-plantillas">
+    <h1>Plantillas de Zabbix por modelo</h1>
+    <p class="lead">Cada plantilla se verificó por SNMP contra equipos en producción. Todas publican las mismas claves por familia, de modo que los tableros funcionan igual con cualquier modelo.</p>
+    <div class="tpl" id="tpl"></div>
+  </section>
+
+  <p class="foot">Llancunet · Demostración de monitoreo con Zabbix y Grafana. Todos los datos son ficticios y se generan en tu navegador; ningún equipo real está conectado a esta página.</p>
+</main>
+
+<script>
+{
+/*RADIO_JS*/
+
+// ------------------------------------------------------------------ datos ficticios, generados con semilla fija
+let seed = 20261209;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const HOUR = 3600e3, NOW = Date.now(), HOURS = Array.from({length: 25}, (_, i) => NOW - (24 - i) * HOUR);
+const esc2 = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('es-MX');
+const rxClass = v => v === undefined ? 'mute' : v >= -25 ? 'ok' : v >= -27 ? 'warn' : 'bad';
+const STATUS = {1: ['En línea', 'ok'], 2: ['Fuera de línea', 'bad'], 3: ['Dying gasp', 'warn']};
+const CAUSES = ['LOS (pérdida de señal)', 'Dying gasp (sin energía)', 'Reinicio por botón de la ONT', 'LOFi (pérdida de trama)'];
+
+const OLTS = [
+  {id: 'centro', name: 'OLT Centro', model: 'Huawei MA5800-X7', pons: [5, 6, 7].flatMap(s => Array.from({length: 16}, (_, p) => `GPON 0/${s}/${p}`)), per: [28, 46]},
+  {id: 'norte', name: 'OLT Norte', model: 'Huawei MA5683T', pons: Array.from({length: 16}, (_, p) => `GPON 0/1/${p}`), per: [3, 12]},
+  {id: 'sur', name: 'OLT Sur', model: 'Huawei MA5608T', pons: Array.from({length: 8}, (_, p) => `GPON 0/2/${p}`), per: [4, 10]},
+  {id: 'valle', name: 'OLT Valle', model: 'VSOL V1600G1B', pons: Array.from({length: 8}, (_, p) => `GPON0/${p + 1}`), per: [10, 22]},
+  {id: 'lomas', name: 'OLT Lomas', model: 'VSOL V1600GS', pons: Array.from({length: 4}, (_, p) => `GPON0/${p + 1}`), per: [14, 24]},
+  {id: 'rio', name: 'OLT Río', model: 'VSOL V1600GT', pons: ['GPON0/1', 'GPON0/2'], per: [22, 36]}
+];
+// Un corte de fibra en la madrugada en un PON de la OLT Centro: las ONT caen 2 h y vuelven.
+const CUT = {olt: 'centro', pon: 'GPON 0/6/3', from: NOW - 13 * HOUR, to: NOW - 11 * HOUR};
+let abonado = 1000;
+for (const o of OLTS) {
+  o.onts = [];
+  for (const pon of o.pons) {
+    const n = Math.round(o.per[0] + rnd() * (o.per[1] - o.per[0]));
+    const loss = -17 - rnd() * 5;
+    for (let id = 0; id < n; id++) {
+      const r = rnd(), st = r < 0.955 ? 1 : r < 0.985 ? 2 : 3;
+      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 2.6 - (rnd() < 0.04 ? 6 : 0)));
+      const ont = {pon, id, name: 'Abonado ' + (++abonado), st, rx: st === 1 ? +rx.toFixed(2) : undefined,
+        olt: st === 1 ? +(rx - 3.5 + gauss() * 0.8).toFixed(2) : undefined, km: +(0.4 + rnd() * 9).toFixed(2),
+        cause: st === 1 ? '' : CAUSES[st === 3 ? 1 : Math.floor(rnd() * CAUSES.length)]};
+      ont.hist = HOURS.map(t => o.id === CUT.olt && pon === CUT.pon && t >= CUT.from && t <= CUT.to ? null : ont.rx === undefined ? null : +(ont.rx + gauss() * 0.25).toFixed(2));
+      o.onts.push(ont);
+    }
+  }
+}
+const summary = (onts, ponName) => {
+  const list = ponName ? onts.filter(x => x.pon === ponName) : onts;
+  const rx = list.filter(x => x.rx !== undefined).map(x => x.rx);
+  return {total: list.length, online: list.filter(x => x.st === 1).length, offline: list.filter(x => x.st !== 1).length,
+    dying: list.filter(x => x.st === 3).length, low: rx.filter(v => v < -27).length, worst: rx.length ? Math.min(...rx) : undefined};
+};
+// Historial de ONT en línea por OLT: valor actual con pequeñas variaciones y el corte de la OLT Centro.
+for (const o of OLTS) {
+  const s = summary(o.onts), cutSize = o.id === CUT.olt ? o.onts.filter(x => x.pon === CUT.pon && x.st === 1).length : 0;
+  o.hist = HOURS.map((t, i) => {
+    const jitter = i === HOURS.length - 1 ? 0 : Math.round(gauss() * Math.max(1, s.total * 0.004));
+    const cut = t >= CUT.from && t <= CUT.to ? cutSize : 0;
+    return [t, Math.min(s.total, s.online + jitter - cut)];
+  });
+}
+
+// ------------------------------------------------------------------ gráficas SVG al tamaño real de su caja
+function lineChart(el, series, {unit = '', min, max} = {}) {
+  const W = el.clientWidth, H = el.clientHeight;
+  if (!W || !H) return;
+  const pts = series.flatMap(s => s.points.filter(p => p[1] !== null));
+  if (!pts.length) { el.innerHTML = '<div class="mute" style="padding:20px">Sin datos</div>'; return; }
+  const t0 = Math.min(...pts.map(p => p[0])), t1 = Math.max(...pts.map(p => p[0]));
+  let lo = min ?? Math.min(...pts.map(p => p[1])), hi = max ?? Math.max(...pts.map(p => p[1]));
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const L = 44, R = 10, T = 8, B = 22;
+  const x = t => L + (t - t0) / ((t1 - t0) || 1) * (W - L - R), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const ticks = [lo, (lo + hi) / 2, hi];
+  const hours = [0, 6, 12, 18, 24].map(h => t0 + (t1 - t0) * h / 24);
+  const path = s => { let d = '', pen = false; for (const [t, v] of s.points) { if (v === null) { pen = false; continue; } d += `${pen ? 'L' : 'M'}${x(t).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; } return d; };
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}${unit}</text>`).join('')}
+    ${hours.map((t, i) => (W < 420 && i % 2) ? '' : `<text x="${x(t)}" y="${H - 6}" text-anchor="middle">${new Date(t).toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'})}</text>`).join('')}
+    ${series.map(s => `${s.fill ? `<path d="${path(s)} L${x(t1)} ${y(lo)} L${x(t0)} ${y(lo)} Z" fill="${s.color}" opacity=".12"/>` : ''}<path d="${path(s)}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" opacity="${s.opacity ?? 1}"/>`).join('')}</svg>`;
+}
+const bars = (el, rows, {max, cls, fmtv = v => v}) => {
+  el.innerHTML = rows.map(([name, v]) => `<div><span title="${esc2(name)}">${esc2(name)}</span><i><b class="${cls(v)}" style="width:${Math.max(2, Math.min(100, (typeof max === 'function' ? max(v) : v / max * 100)))}%;background:currentColor"></b></i><em class="${cls(v)}">${esc2(fmtv(v))}</em></div>`).join('');
+};
+const charts = new Map();
+const chartObserver = new ResizeObserver(entries => entries.forEach(e => charts.get(e.target)?.()));
+const chart = (el, draw) => { charts.set(el, draw); chartObserver.observe(el); draw(); };
+
+// ------------------------------------------------------------------ vistas
+const stat = (label, value, cls = '') => `<div class="panel stat"><span>${esc2(label)}</span><b class="${cls}">${esc2(value)}</b></div>`;
+function home() {
+  const all = OLTS.flatMap(o => o.onts), s = summary(all);
+  document.getElementById('home-stats').innerHTML = stat('OLT monitoreadas', OLTS.length) + stat('ONT', fmt(s.total)) + stat('En línea', fmt(s.online), 'ok')
+    + stat('Fuera de línea', fmt(s.offline), s.offline ? 'bad' : 'ok') + stat('Radioenlaces', '3/3', 'ok') + stat('Peor Rx', s.worst.toFixed(1) + ' dBm', rxClass(s.worst));
+  const total = HOURS.map((t, i) => [t, OLTS.reduce((n, o) => n + o.hist[i][1], 0)]);
+  chart(document.querySelector('[data-chart=home-online]'), () => lineChart(document.querySelector('[data-chart=home-online]'), [{points: total, color: 'var(--ok)', fill: true}]));
+  bars(document.getElementById('home-bars'), OLTS.map(o => [o.name, summary(o.onts).offline]).sort((a, b) => b[1] - a[1]),
+    {max: Math.max(...OLTS.map(o => summary(o.onts).offline)) || 1, cls: v => v >= 10 ? 'bad' : v ? 'warn' : 'ok'});
+}
+function oltRows() {
+  const all = summary(OLTS.flatMap(o => o.onts));
+  document.getElementById('olt-title').textContent = `${fmt(all.online)} de ${fmt(all.total)} ONT en línea en ${OLTS.length} OLT · corte de fibra recuperado en ${CUT.pon} de OLT Centro`;
+  document.getElementById('olt-rows').innerHTML = OLTS.map(o => {
+    const s = summary(o.onts);
+    return `<section class="olt"><h2>${esc2(o.name)} <small>${esc2(o.model)} · ${o.pons.length} PON</small><a href="#olt-detalle" data-olt="${o.id}">Abrir detalle</a></h2>
+      <div class="stats">${stat('Total de ONT', fmt(s.total))}${stat('En línea', fmt(s.online), 'ok')}${stat('Fuera de línea', fmt(s.offline), s.offline >= 10 ? 'bad' : s.offline ? 'warn' : 'ok')}${stat('Dying gasp', s.dying, s.dying ? 'warn' : 'ok')}${stat('Rx bajo', s.low, s.low ? 'warn' : 'ok')}${stat('Peor Rx', s.worst.toFixed(1) + ' dBm', rxClass(s.worst))}</div>
+      <div class="row"><div class="panel"><h3>ONT en línea <span>últimas 24 h</span></h3><div class="fig" data-olt-chart="${o.id}"></div></div>
+      <div class="panel"><h3>Fuera de línea por PON <span>ahora</span></h3><div class="bars" data-olt-bars="${o.id}"></div></div></div></section>`;
+  }).join('');
+  for (const o of OLTS) {
+    const el = document.querySelector(`[data-olt-chart="${o.id}"]`);
+    chart(el, () => lineChart(el, [{points: o.hist, color: 'var(--ok)', fill: true}]));
+    bars(document.querySelector(`[data-olt-bars="${o.id}"]`), o.pons.map(p => [p, summary(o.onts, p).offline]).sort((a, b) => b[1] - a[1]),
+      {max: Math.max(1, ...o.pons.map(p => summary(o.onts, p).offline)), cls: v => v >= 5 ? 'bad' : v ? 'warn' : 'ok'});
+  }
+  document.querySelectorAll('[data-olt]').forEach(a => a.addEventListener('click', () => { selOlt.value = a.dataset.olt; fillPons(); }));
+}
+const selOlt = document.getElementById('sel-olt'), selPon = document.getElementById('sel-pon'), selQ = document.getElementById('sel-q');
+let sortKey = 'rx', sortDir = 1;
+selOlt.innerHTML = OLTS.map(o => `<option value="${o.id}">${esc2(o.name)} · ${esc2(o.model)}</option>`).join('');
+const current = () => OLTS.find(o => o.id === selOlt.value) || OLTS[0];
+function fillPons() {
+  const o = current();
+  selPon.innerHTML = o.pons.map(p => `<option>${esc2(p)}</option>`).join('');
+  if (o.id === CUT.olt) selPon.value = CUT.pon;
+  detail();
+}
+function detail() {
+  const o = current(), pon = selPon.value, s = summary(o.onts), q = selQ.value.trim().toLowerCase();
+  document.getElementById('det-title').textContent = `${o.name} · ${o.model}`;
+  document.getElementById('det-stats').innerHTML = stat('Total de ONT', fmt(s.total)) + stat('En línea', fmt(s.online), 'ok') + stat('Fuera de línea', fmt(s.offline), s.offline ? 'bad' : 'ok')
+    + stat('Dying gasp', s.dying, s.dying ? 'warn' : 'ok') + stat('Rx bajo', s.low, s.low ? 'warn' : 'ok') + stat('Peor Rx', s.worst.toFixed(1) + ' dBm', rxClass(s.worst));
+  bars(document.getElementById('det-off'), o.pons.map(p => [p, summary(o.onts, p).offline]),
+    {max: Math.max(1, ...o.pons.map(p => summary(o.onts, p).offline)), cls: v => v >= 5 ? 'bad' : v ? 'warn' : 'ok'});
+  bars(document.getElementById('det-rx'), o.pons.map(p => [p, summary(o.onts, p).worst]), {max: v => v === undefined ? 0 : (v + 35) / 25 * 100, cls: rxClass, fmtv: v => v === undefined ? '—' : v.toFixed(1)});
+  const ps = summary(o.onts, pon);
+  document.getElementById('pon-head').innerHTML = `ONT de ${esc2(pon)} <span>${ps.online} en línea · ${ps.offline} fuera de línea · peor Rx ${ps.worst === undefined ? '—' : ps.worst.toFixed(1) + ' dBm'}</span>`;
+  const rows = o.onts.filter(x => x.pon === pon && (!q || x.name.toLowerCase().includes(q) || String(x.id) === q))
+    .sort((a, b) => { const va = a[sortKey] ?? 99, vb = b[sortKey] ?? 99; return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir; });
+  document.querySelector('#ont-table tbody').innerHTML = rows.map(x => `<tr><td>${esc2(x.name)}</td><td class="n">${x.id}</td>
+    <td><span class="chip ${STATUS[x.st][1]}" title="${esc2(x.cause)}">${STATUS[x.st][0]}</span></td>
+    <td class="n ${rxClass(x.rx)}">${x.rx === undefined ? '—' : x.rx.toFixed(2)}</td><td class="n">${x.olt === undefined ? '—' : x.olt.toFixed(2)}</td><td class="n">${x.km.toFixed(2)} km</td></tr>`).join('')
+    || '<tr><td colspan="6" class="mute">Ningún abonado coincide con la búsqueda.</td></tr>';
+  const el = document.querySelector('[data-chart=pon-rx]');
+  const list = o.onts.filter(x => x.pon === pon && x.hist.some(v => v !== null));
+  chart(el, () => lineChart(el, list.map(x => ({points: x.hist.map((v, i) => [HOURS[i], v]), color: `var(--${rxClass(x.rx) === 'mute' ? 'bad' : rxClass(x.rx)})`, width: 1.4, opacity: .75})), {unit: ''}));
+}
+selOlt.addEventListener('change', fillPons);
+selPon.addEventListener('change', detail);
+selQ.addEventListener('input', detail);
+document.querySelectorAll('#ont-table th').forEach(th => th.addEventListener('click', () => { sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; detail(); }));
+
+// Radioenlaces: el mismo código del panel Business Text de Grafana, alimentado con series ficticias.
+const RADIO = [
+  {id: 'centro-norte', title: 'Centro ↔ Norte', model: 'Wave Long-Range', base: 'Centro-Norte', ap: 'Centro-Norte AP', sta: 'Centro-Norte STA', apSite: 'Nodo Centro', staSite: 'Nodo Norte', sig: -39, km: 4735, wave: true, tx: 3.1e8, freq: 68040},
+  {id: 'norte-valle', title: 'Norte ↔ Valle', model: 'Wave Long-Range', base: 'Norte-Valle', ap: 'Norte-Valle AP', sta: 'Norte-Valle STA', apSite: 'Nodo Norte', staSite: 'Nodo Valle', sig: -49, km: 4695, wave: true, tx: 1.4e8, freq: 65880},
+  {id: 'valle-rio', title: 'Valle ↔ Río', model: 'airFiber 5XHD', base: 'Valle-Rio', ap: 'Valle-Rio AP', sta: 'Valle-Rio STA', apSite: 'Nodo Valle', staSite: 'Nodo Río', sig: -58, km: 4438, wave: false, tx: 7.6e7, freq: 6105}
+];
+function radioSeries(now) {
+  const frames = [];
+  const frame = (host, item, vals) => ({name: item, fields: [{name: 'Time', type: 'time', values: HOURS.map((t, i) => i === HOURS.length - 1 ? now : t)},
+    {name: 'Value', type: typeof vals[0] === 'string' ? 'string' : 'number', values: vals, labels: {host, item}}]});
+  RADIO.forEach((l, k) => [[l.ap, 0], [l.sta, 1]].forEach(([host, side]) => {
+    const peer = (side ? l.apSite : l.staSite) + ' | RF 4: ', series = (base, amp) => HOURS.map((_, i) => +(base + Math.sin(i / 3 + k + side) * amp + gauss() * amp / 3).toFixed(2));
+    const sig = l.sig - side * (l.wave ? 1 : 2);
+    frames.push(frame(host, peer + 'signalDbm', series(sig, 1.2)), frame(host, peer + 'remoteSignalDbm', series(l.sig - (1 - side) * (l.wave ? 1 : 2), 1.2)),
+      frame(host, peer + 'txBytes', HOURS.map((_, i) => (side ? l.tx / 9 : l.tx) * (0.55 + 0.45 * Math.sin((i - 6) / 24 * 2 * Math.PI) ** 2 + rnd() * 0.1))),
+      frame(host, peer + 'rxBytes', HOURS.map((_, i) => (side ? l.tx : l.tx / 9) * (0.55 + 0.45 * Math.sin((i - 6) / 24 * 2 * Math.PI) ** 2 + rnd() * 0.1))),
+      frame(host, peer + 'txCapacityMbps', HOURS.map(() => l.wave ? 1000 : 159.36)), frame(host, peer + 'rxCapacityMbps', HOURS.map(() => l.wave ? 1000 : 485.76)),
+      frame(host, peer + 'txMcs', HOURS.map(() => l.wave ? 12 : 6)), frame(host, peer + 'rxMcs', HOURS.map(() => l.wave ? 12 : 6)),
+      frame(host, peer + 'distanceM', HOURS.map(() => l.km + side * 20)), frame(host, peer + 'ip', HOURS.map(() => `192.0.2.${10 + k * 8 + (1 - side)}`)),
+      frame(host, 'Radio: cpu', series(l.wave ? 20 : 41, 3)), frame(host, 'Radio: memory', series(l.wave ? 44 : 71, 1)),
+      frame(host, 'Radio: frequency', HOURS.map(() => l.freq)), frame(host, 'Radio: channelWidth', HOURS.map(() => l.wave ? 2160 : 100)),
+      frame(host, 'Radio: model', HOURS.map(() => l.model)), frame(host, 'Radio: version', HOURS.map(() => l.wave ? 'v3.4.4' : 'v1.5.7')));
+    if (l.wave) frames.push(frame(host, peer + 'snrDb', series(l.sig > -45 ? 20 : 19, 0.4)), frame(host, peer + 'activeLink', HOURS.map(() => 'main')));
+    else frames.push(frame(host, peer + 'signalLevelPct', series(72 + side * 4, 2)), frame(host, peer + 'signalLevelChain1Pct', series(80 - side * 6, 2)), frame(host, peer + 'latencyMs', series(2, 0.5)));
+  }));
+  return frames;
+}
+function radio() {
+  LINKS.splice(0, LINKS.length, ...RADIO);
+  const root = document.getElementById('radio');
+  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('lr-dark', dark);
+  const links = model(radioSeries(Date.now()), Date.now());
+  root.innerHTML = html(links);
+  root.querySelectorAll('.lr-head a').forEach(a => a.setAttribute('href', '#radioenlaces'));
+  root.querySelectorAll('.lr-path,.lr-fig').forEach(el => chart(el, () => {
+    const l = links[el.dataset.i];
+    if (l) el.dataset.chart ? drawChart(el, l) : drawPath(el, l);
+  }));
+}
+
+// Catálogo de plantillas.
+const TEMPLATES = [
+  ['Huawei MA5608T / MA5683T GPON by SNMP', 'OLT Huawei de la familia MA56xx', ['Por ONT: estado, causa de la última caída, distancia, Rx de la ONT y en la OLT, Tx, temperatura, tensión, corriente y tráfico', 'Tarjetas: CPU, memoria, temperatura y estado', 'Puertos PON con su potencia de transmisión', 'Resumen por OLT y por PON'], ['5 min', 'walk agrupado']],
+  ['Huawei MA5800-X7 GPON by SNMP', 'OLT con miles de ONT', ['Por ONT: estado, causa, Rx de la ONT y en la OLT', 'Tráfico por ONT opcional', 'Unas 9 200 métricas para 2 300 ONT, frente a unas 39 000 de una plantilla tradicional', 'Resumen por OLT y por PON'], ['10 min', 'ligera']],
+  ['VSOL V1600G1B / V1600GS / V1600GT GPON by SNMP', 'Una plantilla por modelo de OLT VSOL', ['Por ONU: estado, fase, causa de caída, ópticas y tráfico de 64 bits', 'Nombre del cliente desde la OLT o desde IF-MIB según el firmware', 'Transceptores PON, CPU y memoria', 'Resumen por OLT y por PON'], ['5–10 min', 'por modelo']],
+  ['Ubiquiti AF60 Wave by SNMP', 'Radioenlaces Wave Long-Range', ['Señal local y remota, SNR local y remota', 'Capacidad, modulación (MCS), distancia y enlace activo principal/respaldo', 'Tráfico de 64 bits, CPU, memoria y firmware', 'Alertas de señal baja y de enlace sin extremo'], ['1 min']],
+  ['Ubiquiti airFiber 5XHD by SNMP', 'Radioenlaces airFiber 5XHD', ['Señal por cadena, local y remota', 'Nivel recibido frente a la potencia ideal (el equipo no publica SNR)', 'Capacidad, modulación, latencia, distancia y tráfico'], ['1 min']],
+  ['MikroTik Optics and PoE / Topology by SNMP', 'Routers y switches MikroTik', ['Potencia óptica Rx/Tx de cada SFP con alertas por interfaz', 'Estado y consumo PoE por puerto', 'Vecinos MNDP y LLDP para la topología', 'Exclusión de sesiones PPPoE dinámicas'], ['5 min']]
+];
+document.getElementById('tpl').innerHTML = TEMPLATES.map(([name, sub, list, tags]) => `<div class="panel"><h3>${esc2(name)}</h3><div class="mute">${esc2(sub)}</div><ul>${list.map(x => `<li>${esc2(x)}</li>`).join('')}</ul>${tags.map(t => `<span class="tag">${esc2(t)}</span>`).join('')}</div>`).join('');
+
+// ------------------------------------------------------------------ navegación por pestañas (#vista)
+const VIEWS = ['inicio', 'radioenlaces', 'olt', 'olt-detalle', 'plantillas'];
+const rendered = new Set();
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  for (const id of VIEWS) document.getElementById('v-' + id).hidden = id !== v;
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  if (v === 'inicio') home();
+  if (v === 'radioenlaces') radio();
+  if (v === 'olt' && !rendered.has(v)) { oltRows(); rendered.add(v); }
+  if (v === 'olt-detalle' && !rendered.has(v)) { fillPons(); rendered.add(v); }
+  else if (v === 'olt-detalle') detail();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => location.hash.slice(1) === 'radioenlaces' && radio());
+const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'}); };
+tick(); setInterval(() => { tick(); if (location.hash.slice(1) === 'radioenlaces') radio(); }, 60000);
+route();
+}
+</script>
+</body>
+</html>
