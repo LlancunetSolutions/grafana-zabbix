@@ -1,9 +1,9 @@
-# Llancunet · Monitoreo de red con Zabbix y Grafana
+# Llancunet Solutions · Monitoreo de red con Zabbix y Grafana
 
 Demostración interactiva del monitoreo de la red de acceso de un proveedor de internet: OLT GPON y radioenlaces
 troncales, con plantillas de Zabbix por modelo de equipo y tableros de Grafana.
 
-**Ver la demo:** https://hectorurrea1308.github.io/zabbix-grafana-demo/
+**Ver la demo:** https://llancunetsolutions.github.io/zabbix-grafana-demo/
 
 Todos los datos son ficticios y se generan en el navegador: nodos, abonados, direcciones IP (rango de documentación
 192.0.2.0/24) y valores. Ningún equipo real está conectado a esta página.
@@ -34,4 +34,4 @@ node test.cjs
 
 ## Contacto
 
-Llancunet.
+Llancunet Solutions · https://github.com/LlancunetSolutions

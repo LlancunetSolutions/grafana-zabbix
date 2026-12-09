@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Llancunet · Monitoreo de red</title>
+<title>Llancunet Solutions · Monitoreo de red</title>
 <meta name="description" content="Demostración de monitoreo de OLT GPON y radioenlaces con Zabbix y Grafana, con datos ficticios.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -91,7 +91,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .flow .panel b{display:block;font-size:15px;margin-bottom:2px}
 .flow .panel p{margin:0;color:var(--mute);font-size:13px}
 .flow .panel{border-top:3px solid var(--brand)}
-.foot{color:var(--mute);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+.foot{color:var(--mute);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+.foot a{color:var(--brand)}
 /*RADIO_CSS*/
 /*OLT_CSS*/
 </style>
@@ -99,7 +100,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <body>
 <header class="top">
   <div class="bar">
-    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet <small>Monitoreo de red</small></div>
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet Solutions <small>Monitoreo de red</small></div>
     <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="tabs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menu-label">Inicio</span></button>
     <nav class="tabs" id="tabs" aria-label="Vistas">
       <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt-panel">OLT · Panel</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
@@ -164,7 +165,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="tpl" id="tpl"></div>
   </section>
 
-  <p class="foot">Llancunet · Demostración de monitoreo con Zabbix y Grafana. Todos los datos son ficticios y se generan en tu navegador; ningún equipo real está conectado a esta página.</p>
+  <p class="foot"><strong>Llancunet Solutions</strong> · <a href="https://github.com/LlancunetSolutions" rel="noopener">github.com/LlancunetSolutions</a><br>Demostración de monitoreo con Zabbix y Grafana. Todos los datos son ficticios y se generan en tu navegador; ningún equipo real está conectado a esta página.</p>
 </main>
 
 <script>
