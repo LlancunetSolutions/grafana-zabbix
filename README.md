@@ -14,6 +14,7 @@ Todos los datos son ficticios y se generan en el navegador: nodos, abonados, dir
 |---|---|
 | Inicio | Resumen de toda la red: OLT, ONT en línea y fuera de línea, radioenlaces y peor Rx. |
 | Radioenlaces | Panel HTML de Grafana (Business Text): trayecto de torre a torre, señal de AP y STA sobre la escala de umbrales, SNR o nivel frente a la potencia ideal, capacidad, MCS, tráfico y gráficas de 24 h. |
+| OLT · Panel | Panel HTML de Grafana (Business Text): una tarjeta por OLT con ONT en línea y disponibilidad, caídas, dying gasp, Rx bajo, peor Rx, evolución y el mapa de puertos PON coloreado por estado; cada casilla abre el detalle de ese PON. |
 | OLT · Resumen | Una fila por OLT: total de ONT, en línea, fuera de línea, dying gasp, Rx bajo, peor Rx, evolución de 24 h y fuera de línea por PON. |
 | OLT · Detalle | Una OLT y un PON: comparación entre PON, tabla de abonados con estado, Rx de la ONT y en la OLT y distancia, y el Rx de cada ONT en 24 h. |
 | Plantillas Zabbix | Catálogo de plantillas por modelo: Huawei MA5608T / MA5683T / MA5800-X7, VSOL V1600G1B / GS / GT, Ubiquiti Wave y airFiber 5XHD, MikroTik. |
@@ -21,7 +22,7 @@ Todos los datos son ficticios y se generan en el navegador: nodos, abonados, dir
 ## Cómo está hecha
 
 - `src/template.html`: la página (HTML, CSS y JavaScript sin dependencias, salvo la tipografía Inter).
-- `src/radio-panel.js` y `src/radio-panel.css`: el mismo código del panel de radioenlaces que corre en Grafana con
+- `src/radio-panel.js`, `src/olt-panel.js` y sus `.css`: el mismo código de los paneles de radioenlaces y de OLT que corre en Grafana con
   Business Text; en la demo recibe series ficticias con la forma de la fuente de datos de Zabbix.
 - `build.cjs`: genera `index.html`.
 - `test.cjs`: prueba de humo sin navegador (recorre las vistas y busca valores vacíos).

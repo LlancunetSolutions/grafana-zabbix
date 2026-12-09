@@ -27,7 +27,7 @@ const sandbox = {
   Date, Math, Number, String, JSON, Array, Object, Set, Map, console
 };
 new Function(...Object.keys(sandbox), script)(...Object.values(sandbox));
-for (const view of ['radioenlaces', 'olt', 'olt-detalle', 'plantillas', 'inicio']) {
+for (const view of ['radioenlaces', 'olt-panel', 'olt', 'olt-detalle', 'plantillas', 'inicio']) {
   location.hash = '#' + view;
   listeners.hashchange();
 }
@@ -37,10 +37,20 @@ assert.match(text('#radio'), /enlaces arriba|Revisar/);
 assert.match(text('#radio'), /Centro ↔ Norte/);
 assert.match(text('#radio'), /Nivel vs\. ideal/);
 assert.match(text('#olt-rows'), /OLT Centro/);
+assert.match(text('#oltpanel'), /ONT en línea/);
+assert.match(text('#oltpanel'), /PoP\.1/);
+assert.match(text('#oltpanel'), /Huawei MA5800-X7/);
+assert.match(text('#oltpanel'), /#olt-detalle\?var-olt=/);
+// Enlace del panel de OLT: abre el detalle con la OLT y el PON elegidos.
+location.hash = '#olt-detalle?var-olt=' + encodeURIComponent('PoP.2 - Norte - OLT Huawei MA5683T') + '&var-pon=' + encodeURIComponent('GPON 0/1/3');
+listeners.hashchange();
+assert.equal(elements.get('#sel-olt').value, 'norte');
+assert.equal(elements.get('#sel-pon').value, 'GPON 0/1/3');
 assert.match(text('#ont-table tbody'), /Abonado \d+/);
 assert.match(text('#tpl'), /MA5800-X7/);
 assert.ok(!written.some(([, v]) => /undefined|NaN/.test(v.replace(/data-[a-z-]+="[^"]*"/g, ''))), 'hay "undefined" o "NaN" en el HTML: ' +
   (written.find(([, v]) => /undefined|NaN/.test(v)) || [''])[0]);
 console.log('título OLT:', elements.get('#olt-title').textContent);
+console.log('panel de OLT:', text('#oltpanel').match(/<h1[^>]*>([^<]*)/)[1]);
 console.log('radioenlaces:', text('#radio').match(/<h1[^>]*>([^<]*)/)[1]);
-console.log('PASS: las cinco vistas se generan sin errores, sin "undefined" ni "NaN" y sin mencionar la marca anterior.');
+console.log('PASS: las seis vistas se generan sin errores, sin "undefined" ni "NaN" y sin mencionar la marca anterior.');

@@ -154,6 +154,61 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .lr-f-ok{fill:var(--ok)}.lr-f-warn{fill:var(--warn)}.lr-f-bad{fill:var(--bad)}.lr-f-none{fill:var(--mute)}
 @media(max-width:420px){.lr-dbm{font-size:24px}.lr-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+.ol{--panel:#ffffff;--line:#dcdee2;--ink:#24292e;--mute:#6e7178;--ok:#1a7f37;--warn:#c4620a;--bad:#d1253c;--brand:#1f60c4;font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);padding:4px 2px 8px}
+.ol.ol-dark{--panel:#181b1f;--line:#2c3235;--ink:#d8d9da;--mute:#8e8e9a;--ok:#73bf69;--warn:#ff9830;--bad:#f2495c;--brand:#5794f2}
+.ol *{box-sizing:border-box;min-width:0}
+.ol-finding{font-size:clamp(20px,2.4vw,28px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.ol-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.ol-kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.ol-kpi span{display:block;color:var(--mute);font-size:12px}
+.ol-kpi b{font-size:24px;letter-spacing:-.02em;white-space:nowrap}
+.ol-kpi small{color:var(--mute);margin-left:6px;font-size:12px}
+.ol-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.ol-cards{grid-template-columns:minmax(0,1fr)}}
+.ol-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column}
+.ol-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px 0;flex-wrap:wrap}
+.ol-head h2{font-size:20px;margin:0;letter-spacing:-.01em}
+.ol-head h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.ol-head a{color:inherit;text-decoration:none}
+.ol-head a:hover{text-decoration:underline}
+.ol-state{font-size:12px;font-weight:600;white-space:nowrap}
+.ol-meta{padding:0 12px;color:var(--mute);font-size:12px}
+.ol-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:10px 12px;align-items:center}
+@media(max-width:520px){.ol-main{grid-template-columns:minmax(0,1fr)}}
+.ol-big b{display:block;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.ol-big span{color:var(--mute);font-size:13px}
+.ol-big small{color:var(--mute);font-size:12px}
+.ol-av{height:8px;border-radius:4px;background:color-mix(in srgb,var(--bad) 35%,transparent);margin:8px 0 3px;overflow:hidden}
+.ol-av i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.ol-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ol-facts>div{background:var(--panel);padding:6px 10px}
+.ol-facts span{display:block;color:var(--mute);font-size:11px}
+.ol-facts b{font-size:18px;white-space:nowrap}
+.ol-facts b small{font-size:12px;font-weight:400;color:var(--mute)}
+.ol-spark,.ol-ponwrap{padding:4px 12px 0}
+.ol h3{font-size:12px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ol h3 span{font-weight:400;color:var(--mute)}
+.ol-fig{position:relative;height:64px;margin-top:4px}
+.ol-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ol-area{fill:var(--ok);opacity:.14}
+.ol-line{fill:none;stroke:var(--ok);stroke-width:2}
+.ol-dot{fill:var(--bad)}
+.ol-note{font:500 11px Inter,sans-serif;fill:var(--bad)}
+.ol-last{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.ol-pons{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;margin:6px 0 10px}
+.ol-pon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;border-radius:3px;text-decoration:none;color:var(--ink);border:1px solid transparent;line-height:1.2}
+.ol-pon span{font-size:10px;color:var(--mute);white-space:nowrap}
+.ol-pon b{font-size:14px;font-variant-numeric:tabular-nums}
+.ol-pon:hover{border-color:var(--ink)}
+.ol-b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.ol-b-warn{background:color-mix(in srgb,var(--warn) 24%,transparent)}
+.ol-b-bad{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+.ol-b-none{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.ol-hw{margin-top:auto;padding:8px 12px 10px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:11px;border-top:1px solid var(--line)}
+.ol-hw b{color:var(--ink);font-weight:500}
+.ol-empty{color:var(--mute);font-size:12px}
+.ol-ok{color:var(--ok)}.ol-warn{color:var(--warn)}.ol-bad{color:var(--bad)}.ol-none{color:var(--mute)}
+
 </style>
 </head>
 <body>
@@ -162,7 +217,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet <small>Monitoreo de red</small></div>
     <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="tabs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menu-label">Inicio</span></button>
     <nav class="tabs" id="tabs" aria-label="Vistas">
-      <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
+      <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt-panel">OLT · Panel</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
     </nav>
     <span class="live">● <b>en vivo</b> · actualizado <span id="clock">—</span></span>
   </div>
@@ -188,6 +243,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <section class="view" id="v-radioenlaces">
     <div class="lr" id="radio"></div>
+  </section>
+
+  <section class="view" id="v-olt-panel">
+    <div class="ol" id="oltpanel"></div>
   </section>
 
   <section class="view" id="v-olt">
@@ -225,7 +284,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <script>
 {
-const {model, html, drawPath, drawChart, LINKS} = (function (context, module) {
+const RP = (function (context, module) {
 // Panel HTML de radioenlaces (Grafana, panel Business Text). En Grafana recibe `context` del complemento:
 // context.element (el panel), context.panelData.series (series de la fuente Zabbix) y context.grafana.theme.
 // La configuración de enlaces (LINKS) se inserta al generar el tablero; en la demo la carga index.html.
@@ -379,6 +438,143 @@ if (typeof context !== 'undefined' && context.element) {
 
 return {model, html, drawPath, drawChart, LINKS};
 })(undefined, undefined);
+const OP = (function (context, module) {
+// Panel HTML de OLT (Grafana, panel Business Text). En Grafana recibe `context` del complemento:
+// context.element (el panel), context.panelData.series (series de la fuente Zabbix) y context.grafana.theme.
+// Lee los ítems de resumen de las plantillas de OLT: "<Marca>: ONT total|online|offline…" por OLT y "PON <nombre>: …" por PON.
+const DETAIL = '#olt-detalle';
+const STALE_MS = 30 * 60 * 1000, RX_WARN = -25, RX_CRIT = -27;
+const METRIC = {'ONT total': 'total', 'ONT online': 'online', 'ONT offline (includes dying gasp)': 'offline', 'ONT dying gasp': 'dying',
+  'ONT with low Rx': 'low', 'worst ONT Rx': 'worst', 'CPU utilization': 'cpu', 'cpu': 'cpu', 'temperature': 'temp'};
+
+const esc = v => String(v ?? '—').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const fmt = v => v === undefined || v === null || !isFinite(Number(v)) ? '—' : Math.round(Number(v)).toLocaleString('es-MX');
+const values = f => (f && f.values ? (Array.isArray(f.values) ? f.values : (f.values.toArray ? f.values.toArray() : Array.from(f.values))) : []);
+const natural = (a, b) => a.localeCompare(b, 'es', {numeric: true});
+const rxLevel = v => v === undefined ? 'none' : v >= RX_WARN ? 'ok' : v >= RX_CRIT ? 'warn' : 'bad';
+// Estado de un PON: rojo con 5 o más ONT caídas (probable corte de ramal) o Rx crítico; ámbar con 2 a 4 caídas o Rx
+// bajo; una sola ONT apagada es un abonado, no un problema del PON. La OLT toma el estado de su peor PON.
+const RANK = {none: 0, ok: 1, warn: 2, bad: 3};
+const ponState = s => s.total === undefined ? 'none' : (s.offline >= 5 || rxLevel(s.worst) === 'bad') ? 'bad'
+  : (s.offline >= 2 || s.low > 0 || rxLevel(s.worst) === 'warn') ? 'warn' : 'ok';
+const oltState = o => o.olt.total === undefined ? 'none' : !o.pons.length ? ponState(o.olt)
+  : o.pons.map(ponState).reduce((a, b) => RANK[b] > RANK[a] ? b : a, 'ok');
+const state = s => s.pons ? oltState(s) : ponState(s);
+const WORD = {ok: 'Sin caídas', warn: 'Con caídas o Rx bajo', bad: 'Revisar', none: 'Sin datos recientes'};
+
+/** Series de Zabbix -> [{host, title, site, model, olt: {métricas}, hist: [[ms, en línea]], pons: [{name, ...}], hw}] */
+function model(series, now) {
+  const hosts = {};
+  for (const frame of series || []) {
+    const time = (frame.fields || []).find(f => f.type === 'time');
+    for (const field of frame.fields || []) {
+      if (field === time) continue;
+      const labels = field.labels || {};
+      const host = labels.host || (field.config && field.config.custom && field.config.custom.scopedVars && field.config.custom.scopedVars.__zbx_host_name && field.config.custom.scopedVars.__zbx_host_name.value);
+      const item = labels.item || frame.name || (field.config && field.config.displayNameFromDS) || field.name || '';
+      if (!host) continue;
+      let scope, key, m;
+      if ((m = /^PON (.+): (.+)$/.exec(item)) && METRIC[m[2]]) { scope = 'pon:' + m[1]; key = METRIC[m[2]]; }
+      else if ((m = /^(Huawei|VSOL): (.+)$/.exec(item)) && METRIC[m[2]]) { scope = 'olt'; key = METRIC[m[2]]; }
+      else if ((m = /^Board (.+): (cpu|temperature)$/.exec(item))) { scope = 'hw'; key = METRIC[m[2]]; }
+      else continue;
+      const ts = values(time), vs = values(field), points = [];
+      for (let i = 0; i < vs.length; i++) if (vs[i] !== null && vs[i] !== undefined && isFinite(Number(vs[i]))) points.push([Number(ts[i]), Number(vs[i])]);
+      if (!points.length) continue;
+      const h = hosts[host] = hosts[host] || {host, vendor: '', seen: false, olt: {}, pons: {}, hw: {cpu: [], temp: []}, hist: []};
+      if (scope === 'olt') { h.vendor = m[1]; h.seen = true; }
+      // La CPU de las VSOL llega como métrica del equipo, igual que la de cada tarjeta Huawei.
+      if (scope === 'olt' && key === 'cpu') scope = 'hw';
+      const last = points[points.length - 1], fresh = last[0] >= now - STALE_MS;
+      if (scope === 'hw') { if (fresh) h.hw[key].push(last[1]); continue; }
+      const target = scope === 'olt' ? h.olt : (h.pons[scope.slice(4)] = h.pons[scope.slice(4)] || {name: scope.slice(4)});
+      if (fresh) target[key] = last[1];
+      if (scope === 'olt' && key === 'online') h.hist = points;
+    }
+  }
+  // Una OLT que dejó de responder sigue en el panel, marcada "Sin datos recientes": no debe desaparecer.
+  return Object.values(hosts).filter(h => h.seen).map(h => {
+    const pop = /PoP[._ ]?\d+/i.exec(h.host);
+    const site = h.host.replace(/^OLT[_ ]?(Huawei|VSOL)?[_ ]?/i, '').replace(/PoP[._ ]?\d+\s*[-_]?\s*/i, '').replace(/\s*-\s*OLT.*$/i, '').trim();
+    const mdl = /MA5\d{3}[A-Z0-9-]*|V?1600G\w*/i.exec(h.host);
+    const pons = Object.values(h.pons).sort((a, b) => natural(a.name, b.name));
+    const max = list => list.length ? Math.max(...list) : undefined;
+    return {host: h.host, title: pop ? pop[0] : h.host, site: site || '', model: [h.vendor, mdl ? mdl[0].toUpperCase() : ''].filter(Boolean).join(' '),
+      olt: h.olt, hist: h.hist, pons, cpu: max(h.hw.cpu), temp: max(h.hw.temp)};
+  }).sort((a, b) => natural(a.title, b.title));
+}
+
+function html(olts) {
+  const sum = k => olts.reduce((n, o) => n + (Number(o.olt[k]) || 0), 0);
+  const total = sum('total'), online = sum('online'), offline = sum('offline'), dying = sum('dying'), low = sum('low');
+  const worsts = olts.map(o => o.olt.worst).filter(v => v !== undefined), worst = worsts.length ? Math.min(...worsts) : undefined;
+  const pons = olts.flatMap(o => o.pons.map(p => ({...p, olt: o})));
+  const hot = pons.filter(p => p.offline > 0).sort((a, b) => b.offline - a.offline)[0];
+  const finding = !total ? 'Sin datos recientes de las OLT'
+    : `${fmt(online)} de ${fmt(total)} ONT en línea` + (hot ? ` · más caídas en ${hot.olt.title} ${hot.name} (${fmt(hot.offline)})` : ' · sin ONT caídas');
+  const kpi = (k, v, cls = '', s = '') => `<div class="ol-kpi"><span>${esc(k)}</span><b class="${cls}">${esc(v)}</b>${s ? `<small>${esc(s)}</small>` : ''}</div>`;
+  const pct = (a, b) => b ? (a / b * 100) : 0;
+  const cards = olts.map((o, i) => {
+    const s = o.olt, st = oltState(o), av = pct(s.online || 0, s.total || 0);
+    const url = `${DETAIL}?var-olt=${encodeURIComponent(o.host)}`;
+    const cell = p => {
+      const ps = state(p);
+      const tip = `${p.name}: ${fmt(p.online)} de ${fmt(p.total)} en línea, ${fmt(p.offline)} fuera de línea, peor Rx ${p.worst === undefined ? '—' : p.worst.toFixed(1) + ' dBm'}`;
+      return `<a class="ol-pon ol-b-${ps}" href="${esc(url + '&var-pon=' + encodeURIComponent(p.name))}" title="${esc(tip)}"><span>${esc(p.name.replace(/^GPON\s?/i, ''))}</span><b>${p.offline ? '−' + fmt(p.offline) : fmt(p.total)}</b></a>`;
+    };
+    return `<article class="ol-card">
+      <div class="ol-head"><h2><a href="${esc(url)}" title="Abrir el detalle de la OLT">${esc(o.title)}</a> <small>${esc(o.site)}</small></h2><span class="ol-state ol-${st}">● ${WORD[st]}</span></div>
+      <div class="ol-meta">${esc(o.model || 'OLT')} · ${o.pons.length} PON</div>
+      <div class="ol-main">
+        <div class="ol-big"><b>${fmt(s.online)}</b><span>de ${fmt(s.total)} ONT en línea</span>
+          <div class="ol-av"><i style="width:${av.toFixed(1)}%"></i></div><small>${s.total ? av.toFixed(1) + ' % disponibles' : '—'}</small></div>
+        <div class="ol-facts">
+          <div><span>Fuera de línea</span><b class="ol-${s.offline ? (st === 'bad' ? 'bad' : 'warn') : 'ok'}">${fmt(s.offline)}</b></div>
+          <div><span>Dying gasp</span><b class="ol-${s.dying ? 'warn' : 'ok'}">${fmt(s.dying)}</b></div>
+          <div><span>Rx bajo</span><b class="ol-${s.low ? 'warn' : 'ok'}">${fmt(s.low)}</b></div>
+          <div><span>Peor Rx</span><b class="ol-${rxLevel(s.worst)}">${s.worst === undefined ? '—' : s.worst.toFixed(1)} <small>dBm</small></b></div>
+        </div>
+      </div>
+      <div class="ol-spark"><h3>ONT en línea <span>en el periodo</span></h3><div class="ol-fig" data-i="${i}"></div></div>
+      <div class="ol-ponwrap"><h3>Puertos PON <span>número = ONT; −n = ONT caídas</span></h3><div class="ol-pons">${o.pons.map(cell).join('') || '<span class="ol-empty">Sin resumen por PON</span>'}</div></div>
+      <div class="ol-hw"><span>CPU máx. de tarjetas <b>${o.cpu === undefined ? '—' : fmt(o.cpu) + ' %'}</b></span><span>Temperatura máx. <b>${o.temp === undefined ? '—' : fmt(o.temp) + ' °C'}</b></span></div>
+    </article>`;
+  }).join('');
+  return `<h1 class="ol-finding">${esc(finding)}</h1>
+    <div class="ol-kpis">${kpi('OLT', String(olts.length))}${kpi('ONT', fmt(total))}${kpi('En línea', fmt(online), 'ol-ok', total ? pct(online, total).toFixed(1) + ' %' : '')}${kpi('Fuera de línea', fmt(offline), offline ? 'ol-bad' : 'ol-ok')}${kpi('Dying gasp', fmt(dying), dying ? 'ol-warn' : 'ol-ok')}${kpi('Rx bajo', fmt(low), low ? 'ol-warn' : 'ol-ok')}${kpi('Peor Rx', worst === undefined ? '—' : worst.toFixed(1) + ' dBm', 'ol-' + rxLevel(worst))}</div>
+    <div class="ol-cards">${cards}</div>`;
+}
+
+// Evolución de ONT en línea: área al tamaño real de su caja, con la última cifra al final.
+function drawSpark(el, o) {
+  const W = el.clientWidth, H = el.clientHeight, pts = o.hist || [];
+  if (!W || !H) return;
+  if (pts.length < 2) { el.innerHTML = '<div class="ol-empty">Sin historial en el periodo</div>'; return; }
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  let lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1]));
+  const pad = Math.max(1, (hi - lo) * 0.15); lo -= pad; hi += pad;
+  const x = t => 2 + (t - t0) / ((t1 - t0) || 1) * (W - 70), y = v => 4 + (hi - v) / ((hi - lo) || 1) * (H - 10);
+  const line = pts.map((p, k) => `${k ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('');
+  const minP = pts.reduce((a, b) => b[1] < a[1] ? b : a);
+  const last = pts[pts.length - 1];
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${line} L${x(t1)} ${H - 2} L${x(t0)} ${H - 2} Z" class="ol-area"/><path d="${line}" class="ol-line"/>
+    ${minP[1] < last[1] ? `<circle cx="${x(minP[0])}" cy="${y(minP[1])}" r="3" class="ol-dot"/><text x="${Math.min(W - 120, Math.max(4, x(minP[0]) - 30))}" y="${Math.min(H - 4, y(minP[1]) + 16)}" class="ol-note">mín. ${fmt(minP[1])}</text>` : ''}
+    <text x="${W - 64}" y="${Math.max(12, Math.min(H - 4, y(last[1]) + 4))}" class="ol-last">${fmt(last[1])}</text></svg>`;
+}
+
+if (typeof module !== 'undefined' && module) module.exports = {model, html, drawSpark, state, oltState, ponState};
+if (typeof context !== 'undefined' && context && context.element) {
+  const root = context.element.querySelector('.ol') || context.element;
+  root.classList.toggle('ol-dark', !!(context.grafana && context.grafana.theme && context.grafana.theme.isDark));
+  const olts = model(context.panelData && context.panelData.series, Date.now());
+  root.innerHTML = html(olts);
+  const ro = new ResizeObserver(entries => entries.forEach(e => { const o = olts[e.target.dataset.i]; if (o) drawSpark(e.target, o); }));
+  root.querySelectorAll('.ol-fig').forEach(el => ro.observe(el));
+  return () => ro.disconnect();
+}
+
+return {model, html, drawSpark};
+})(undefined, undefined);
 
 // ------------------------------------------------------------------ datos ficticios, generados con semilla fija
 let seed = 20261209;
@@ -399,6 +595,8 @@ const OLTS = [
   {id: 'lomas', name: 'OLT Lomas', model: 'VSOL V1600GS', pons: Array.from({length: 4}, (_, p) => `GPON0/${p + 1}`), per: [14, 24]},
   {id: 'rio', name: 'OLT Río', model: 'VSOL V1600GT', pons: ['GPON0/1', 'GPON0/2'], per: [22, 36]}
 ];
+// Nombre de cada equipo como en Zabbix: "PoP.n - Sitio - OLT <marca y modelo>".
+OLTS.forEach((o, i) => { o.host = `PoP.${i + 1} - ${o.name.replace(/^OLT /, '')} - OLT ${o.model}`; });
 // Un corte de fibra en la madrugada en un PON de la OLT Centro: las ONT caen 2 h y vuelven.
 const CUT = {olt: 'centro', pon: 'GPON 0/6/3', from: NOW - 13 * HOUR, to: NOW - 11 * HOUR};
 let abonado = 1000;
@@ -406,10 +604,11 @@ for (const o of OLTS) {
   o.onts = [];
   for (const pon of o.pons) {
     const n = Math.round(o.per[0] + rnd() * (o.per[1] - o.per[0]));
-    const loss = -17 - rnd() * 5;
+    const loss = -16 - rnd() * 4;
     for (let id = 0; id < n; id++) {
-      const r = rnd(), st = r < 0.955 ? 1 : r < 0.985 ? 2 : 3;
-      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 2.6 - (rnd() < 0.04 ? 6 : 0)));
+      // Red sana: 98 % en línea y potencias estables; algunas ONT sueltas lejos o con conectores sucios.
+      const r = rnd(), st = r < 0.982 ? 1 : r < 0.993 ? 2 : 3;
+      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 1.7 - (rnd() < 0.012 ? 6 : 0)));
       const ont = {pon, id, name: 'Abonado ' + (++abonado), st, rx: st === 1 ? +rx.toFixed(2) : undefined,
         olt: st === 1 ? +(rx - 3.5 + gauss() * 0.8).toFixed(2) : undefined, km: +(0.4 + rnd() * 9).toFixed(2),
         cause: st === 1 ? '' : CAUSES[st === 3 ? 1 : Math.floor(rnd() * CAUSES.length)]};
@@ -417,6 +616,12 @@ for (const o of OLTS) {
       o.onts.push(ont);
     }
   }
+}
+// Una falla activa: hace hora y media se cayó un ramal de un PON de la OLT Centro (pérdida de señal en 9 ONT).
+const FAULT = {olt: 'centro', pon: 'GPON 0/7/9', since: NOW - 1.5 * HOUR, count: 9};
+for (const ont of OLTS.find(o => o.id === FAULT.olt).onts.filter(x => x.pon === FAULT.pon).slice(0, FAULT.count)) {
+  Object.assign(ont, {st: 2, rx: undefined, olt: undefined, cause: CAUSES[0]});
+  ont.hist = ont.hist.map((v, i) => HOURS[i] >= FAULT.since ? null : v ?? +(-19 + gauss() * 0.3).toFixed(2));
 }
 const summary = (onts, ponName) => {
   const list = ponName ? onts.filter(x => x.pon === ponName) : onts;
@@ -427,10 +632,12 @@ const summary = (onts, ponName) => {
 // Historial de ONT en línea por OLT: valor actual con pequeñas variaciones y el corte de la OLT Centro.
 for (const o of OLTS) {
   const s = summary(o.onts), cutSize = o.id === CUT.olt ? o.onts.filter(x => x.pon === CUT.pon && x.st === 1).length : 0;
+  const faultSize = o.id === FAULT.olt ? FAULT.count : 0;
   o.hist = HOURS.map((t, i) => {
-    const jitter = i === HOURS.length - 1 ? 0 : Math.round(gauss() * Math.max(1, s.total * 0.004));
+    const jitter = i === HOURS.length - 1 ? 0 : Math.round(gauss() * Math.max(1, s.total * 0.002));
     const cut = t >= CUT.from && t <= CUT.to ? cutSize : 0;
-    return [t, Math.min(s.total, s.online + jitter - cut)];
+    const before = t >= FAULT.since ? 0 : faultSize;
+    return [t, Math.min(s.total, s.online + before + jitter - cut)];
   });
 }
 
@@ -473,7 +680,7 @@ function home() {
 }
 function oltRows() {
   const all = summary(OLTS.flatMap(o => o.onts));
-  document.getElementById('olt-title').textContent = `${fmt(all.online)} de ${fmt(all.total)} ONT en línea en ${OLTS.length} OLT · corte de fibra recuperado en ${CUT.pon} de OLT Centro`;
+  document.getElementById('olt-title').textContent = `${fmt(all.online)} de ${fmt(all.total)} ONT en línea en ${OLTS.length} OLT · falla activa en ${FAULT.pon} de OLT Centro (${FAULT.count} ONT sin señal)`;
   document.getElementById('olt-rows').innerHTML = OLTS.map(o => {
     const s = summary(o.onts);
     return `<section class="olt"><h2>${esc2(o.name)} <small>${esc2(o.model)} · ${o.pons.length} PON</small><a href="#olt-detalle" data-olt="${o.id}">Abrir detalle</a></h2>
@@ -496,7 +703,7 @@ const current = () => OLTS.find(o => o.id === selOlt.value) || OLTS[0];
 function fillPons() {
   const o = current();
   selPon.innerHTML = o.pons.map(p => `<option>${esc2(p)}</option>`).join('');
-  if (o.id === CUT.olt) selPon.value = CUT.pon;
+  if (o.id === FAULT.olt) selPon.value = FAULT.pon;
   detail();
 }
 function detail() {
@@ -523,6 +730,39 @@ selOlt.addEventListener('change', fillPons);
 selPon.addEventListener('change', detail);
 selQ.addEventListener('input', detail);
 document.querySelectorAll('#ont-table th').forEach(th => th.addEventListener('click', () => { sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; detail(); }));
+
+// Panel de OLT: el mismo código del panel Business Text de Grafana, con series con la forma de la fuente Zabbix
+// armadas desde los datos ficticios (resumen por OLT y por PON, CPU y temperatura de tarjetas).
+function oltSeries(now) {
+  const times = HOURS.map((t, i) => i === HOURS.length - 1 ? now : t);
+  const frame = (host, item, vals) => ({name: item, fields: [{name: 'Time', type: 'time', values: times},
+    {name: 'Value', type: 'number', values: Array.isArray(vals) ? vals : times.map(() => vals), labels: {host, item}}]});
+  const frames = [];
+  for (const o of OLTS) {
+    const vendor = o.model.startsWith('Huawei') ? 'Huawei' : 'VSOL', s = summary(o.onts);
+    const metric = {'ONT total': s.total, 'ONT offline (includes dying gasp)': s.offline, 'ONT dying gasp': s.dying, 'ONT with low Rx': s.low, 'worst ONT Rx': s.worst};
+    frames.push(frame(o.host, vendor + ': ONT online', o.hist.map(p => p[1])));
+    for (const [name, v] of Object.entries(metric)) frames.push(frame(o.host, `${vendor}: ${name}`, v));
+    for (const pon of o.pons) {
+      const p = summary(o.onts, pon);
+      const pm = {'ONT total': p.total, 'ONT online': p.online, 'ONT offline (includes dying gasp)': p.offline, 'ONT with low Rx': p.low};
+      for (const [name, v] of Object.entries(pm)) frames.push(frame(o.host, `PON ${pon}: ${name}`, v));
+      if (p.worst !== undefined) frames.push(frame(o.host, `PON ${pon}: worst ONT Rx`, p.worst));
+    }
+    if (vendor === 'Huawei') [['0.7 H802SCUN', 9], ['0.5 H903GPHF', 14]].forEach(([b, c], k) => frames.push(
+      frame(o.host, `Board ${b}: cpu`, times.map(() => +(c + rnd() * 4).toFixed(0))), frame(o.host, `Board ${b}: temperature`, 31 + k * 3)));
+    else frames.push(frame(o.host, 'VSOL: CPU utilization', times.map(() => +(4 + rnd() * 6).toFixed(0))));
+  }
+  return frames;
+}
+function oltPanel() {
+  const root = document.getElementById('oltpanel');
+  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('ol-dark', dark);
+  const olts = OP.model(oltSeries(Date.now()), Date.now());
+  root.innerHTML = OP.html(olts);
+  root.querySelectorAll('.ol-fig').forEach(el => chart(el, () => { const o = olts[el.dataset.i]; if (o) OP.drawSpark(el, o); }));
+}
 
 // Radioenlaces: el mismo código del panel Business Text de Grafana, alimentado con series ficticias.
 const RADIO = [
@@ -552,16 +792,16 @@ function radioSeries(now) {
   return frames;
 }
 function radio() {
-  LINKS.splice(0, LINKS.length, ...RADIO);
+  RP.LINKS.splice(0, RP.LINKS.length, ...RADIO);
   const root = document.getElementById('radio');
   const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   root.classList.toggle('lr-dark', dark);
-  const links = model(radioSeries(Date.now()), Date.now());
-  root.innerHTML = html(links);
+  const links = RP.model(radioSeries(Date.now()), Date.now());
+  root.innerHTML = RP.html(links);
   root.querySelectorAll('.lr-head a').forEach(a => a.setAttribute('href', '#radioenlaces'));
   root.querySelectorAll('.lr-path,.lr-fig').forEach(el => chart(el, () => {
     const l = links[el.dataset.i];
-    if (l) el.dataset.chart ? drawChart(el, l) : drawPath(el, l);
+    if (l) el.dataset.chart ? RP.drawChart(el, l) : RP.drawPath(el, l);
   }));
 }
 
@@ -577,10 +817,12 @@ const TEMPLATES = [
 document.getElementById('tpl').innerHTML = TEMPLATES.map(([name, sub, list, tags]) => `<div class="panel"><h3>${esc2(name)}</h3><div class="mute">${esc2(sub)}</div><ul>${list.map(x => `<li>${esc2(x)}</li>`).join('')}</ul>${tags.map(t => `<span class="tag">${esc2(t)}</span>`).join('')}</div>`).join('');
 
 // ------------------------------------------------------------------ navegación por pestañas (#vista)
-const VIEWS = ['inicio', 'radioenlaces', 'olt', 'olt-detalle', 'plantillas'];
+const VIEWS = ['inicio', 'radioenlaces', 'olt-panel', 'olt', 'olt-detalle', 'plantillas'];
 const rendered = new Set();
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  // #vista o #olt-detalle?var-olt=<equipo>&var-pon=<PON> (los enlaces del panel de OLT, como en Grafana).
+  const [h0, qs] = location.hash.slice(1).split('?');
+  const v = VIEWS.includes(h0) ? h0 : 'inicio';
   for (const id of VIEWS) document.getElementById('v-' + id).hidden = id !== v;
   document.querySelectorAll('#tabs a').forEach(a => {
     const on = a.getAttribute('href') === '#' + v;
@@ -591,8 +833,14 @@ function route() {
   if (v === 'inicio') home();
   if (v === 'radioenlaces') radio();
   if (v === 'olt' && !rendered.has(v)) { oltRows(); rendered.add(v); }
-  if (v === 'olt-detalle' && !rendered.has(v)) { fillPons(); rendered.add(v); }
-  else if (v === 'olt-detalle') detail();
+  if (v === 'olt-panel') oltPanel();
+  if (v === 'olt-detalle') {
+    const params = new URLSearchParams(qs || ''), chosen = OLTS.find(o => o.host === params.get('var-olt'));
+    if (chosen) selOlt.value = chosen.id;
+    if (chosen || !rendered.has(v)) { fillPons(); rendered.add(v); }
+    if (current().pons.includes(params.get('var-pon'))) selPon.value = params.get('var-pon');
+    detail();
+  }
   window.scrollTo(0, 0);
 }
 // Menú hamburguesa (pantallas angostas): abre y cierra la lista de vistas; se cierra al elegir, con Escape o al tocar fuera.

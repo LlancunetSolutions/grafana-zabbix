@@ -93,6 +93,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .flow .panel{border-top:3px solid var(--brand)}
 .foot{color:var(--mute);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 /*RADIO_CSS*/
+/*OLT_CSS*/
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet <small>Monitoreo de red</small></div>
     <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="tabs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menu-label">Inicio</span></button>
     <nav class="tabs" id="tabs" aria-label="Vistas">
-      <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
+      <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt-panel">OLT · Panel</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
     </nav>
     <span class="live">● <b>en vivo</b> · actualizado <span id="clock">—</span></span>
   </div>
@@ -127,6 +128,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <section class="view" id="v-radioenlaces">
     <div class="lr" id="radio"></div>
+  </section>
+
+  <section class="view" id="v-olt-panel">
+    <div class="ol" id="oltpanel"></div>
   </section>
 
   <section class="view" id="v-olt">
@@ -165,6 +170,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 {
 /*RADIO_JS*/
+/*OLT_JS*/
 
 // ------------------------------------------------------------------ datos ficticios, generados con semilla fija
 let seed = 20261209;
@@ -185,6 +191,8 @@ const OLTS = [
   {id: 'lomas', name: 'OLT Lomas', model: 'VSOL V1600GS', pons: Array.from({length: 4}, (_, p) => `GPON0/${p + 1}`), per: [14, 24]},
   {id: 'rio', name: 'OLT Río', model: 'VSOL V1600GT', pons: ['GPON0/1', 'GPON0/2'], per: [22, 36]}
 ];
+// Nombre de cada equipo como en Zabbix: "PoP.n - Sitio - OLT <marca y modelo>".
+OLTS.forEach((o, i) => { o.host = `PoP.${i + 1} - ${o.name.replace(/^OLT /, '')} - OLT ${o.model}`; });
 // Un corte de fibra en la madrugada en un PON de la OLT Centro: las ONT caen 2 h y vuelven.
 const CUT = {olt: 'centro', pon: 'GPON 0/6/3', from: NOW - 13 * HOUR, to: NOW - 11 * HOUR};
 let abonado = 1000;
@@ -192,10 +200,11 @@ for (const o of OLTS) {
   o.onts = [];
   for (const pon of o.pons) {
     const n = Math.round(o.per[0] + rnd() * (o.per[1] - o.per[0]));
-    const loss = -17 - rnd() * 5;
+    const loss = -16 - rnd() * 4;
     for (let id = 0; id < n; id++) {
-      const r = rnd(), st = r < 0.955 ? 1 : r < 0.985 ? 2 : 3;
-      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 2.6 - (rnd() < 0.04 ? 6 : 0)));
+      // Red sana: 98 % en línea y potencias estables; algunas ONT sueltas lejos o con conectores sucios.
+      const r = rnd(), st = r < 0.982 ? 1 : r < 0.993 ? 2 : 3;
+      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 1.7 - (rnd() < 0.012 ? 6 : 0)));
       const ont = {pon, id, name: 'Abonado ' + (++abonado), st, rx: st === 1 ? +rx.toFixed(2) : undefined,
         olt: st === 1 ? +(rx - 3.5 + gauss() * 0.8).toFixed(2) : undefined, km: +(0.4 + rnd() * 9).toFixed(2),
         cause: st === 1 ? '' : CAUSES[st === 3 ? 1 : Math.floor(rnd() * CAUSES.length)]};
@@ -203,6 +212,12 @@ for (const o of OLTS) {
       o.onts.push(ont);
     }
   }
+}
+// Una falla activa: hace hora y media se cayó un ramal de un PON de la OLT Centro (pérdida de señal en 9 ONT).
+const FAULT = {olt: 'centro', pon: 'GPON 0/7/9', since: NOW - 1.5 * HOUR, count: 9};
+for (const ont of OLTS.find(o => o.id === FAULT.olt).onts.filter(x => x.pon === FAULT.pon).slice(0, FAULT.count)) {
+  Object.assign(ont, {st: 2, rx: undefined, olt: undefined, cause: CAUSES[0]});
+  ont.hist = ont.hist.map((v, i) => HOURS[i] >= FAULT.since ? null : v ?? +(-19 + gauss() * 0.3).toFixed(2));
 }
 const summary = (onts, ponName) => {
   const list = ponName ? onts.filter(x => x.pon === ponName) : onts;
@@ -213,10 +228,12 @@ const summary = (onts, ponName) => {
 // Historial de ONT en línea por OLT: valor actual con pequeñas variaciones y el corte de la OLT Centro.
 for (const o of OLTS) {
   const s = summary(o.onts), cutSize = o.id === CUT.olt ? o.onts.filter(x => x.pon === CUT.pon && x.st === 1).length : 0;
+  const faultSize = o.id === FAULT.olt ? FAULT.count : 0;
   o.hist = HOURS.map((t, i) => {
-    const jitter = i === HOURS.length - 1 ? 0 : Math.round(gauss() * Math.max(1, s.total * 0.004));
+    const jitter = i === HOURS.length - 1 ? 0 : Math.round(gauss() * Math.max(1, s.total * 0.002));
     const cut = t >= CUT.from && t <= CUT.to ? cutSize : 0;
-    return [t, Math.min(s.total, s.online + jitter - cut)];
+    const before = t >= FAULT.since ? 0 : faultSize;
+    return [t, Math.min(s.total, s.online + before + jitter - cut)];
   });
 }
 
@@ -259,7 +276,7 @@ function home() {
 }
 function oltRows() {
   const all = summary(OLTS.flatMap(o => o.onts));
-  document.getElementById('olt-title').textContent = `${fmt(all.online)} de ${fmt(all.total)} ONT en línea en ${OLTS.length} OLT · corte de fibra recuperado en ${CUT.pon} de OLT Centro`;
+  document.getElementById('olt-title').textContent = `${fmt(all.online)} de ${fmt(all.total)} ONT en línea en ${OLTS.length} OLT · falla activa en ${FAULT.pon} de OLT Centro (${FAULT.count} ONT sin señal)`;
   document.getElementById('olt-rows').innerHTML = OLTS.map(o => {
     const s = summary(o.onts);
     return `<section class="olt"><h2>${esc2(o.name)} <small>${esc2(o.model)} · ${o.pons.length} PON</small><a href="#olt-detalle" data-olt="${o.id}">Abrir detalle</a></h2>
@@ -282,7 +299,7 @@ const current = () => OLTS.find(o => o.id === selOlt.value) || OLTS[0];
 function fillPons() {
   const o = current();
   selPon.innerHTML = o.pons.map(p => `<option>${esc2(p)}</option>`).join('');
-  if (o.id === CUT.olt) selPon.value = CUT.pon;
+  if (o.id === FAULT.olt) selPon.value = FAULT.pon;
   detail();
 }
 function detail() {
@@ -309,6 +326,39 @@ selOlt.addEventListener('change', fillPons);
 selPon.addEventListener('change', detail);
 selQ.addEventListener('input', detail);
 document.querySelectorAll('#ont-table th').forEach(th => th.addEventListener('click', () => { sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; detail(); }));
+
+// Panel de OLT: el mismo código del panel Business Text de Grafana, con series con la forma de la fuente Zabbix
+// armadas desde los datos ficticios (resumen por OLT y por PON, CPU y temperatura de tarjetas).
+function oltSeries(now) {
+  const times = HOURS.map((t, i) => i === HOURS.length - 1 ? now : t);
+  const frame = (host, item, vals) => ({name: item, fields: [{name: 'Time', type: 'time', values: times},
+    {name: 'Value', type: 'number', values: Array.isArray(vals) ? vals : times.map(() => vals), labels: {host, item}}]});
+  const frames = [];
+  for (const o of OLTS) {
+    const vendor = o.model.startsWith('Huawei') ? 'Huawei' : 'VSOL', s = summary(o.onts);
+    const metric = {'ONT total': s.total, 'ONT offline (includes dying gasp)': s.offline, 'ONT dying gasp': s.dying, 'ONT with low Rx': s.low, 'worst ONT Rx': s.worst};
+    frames.push(frame(o.host, vendor + ': ONT online', o.hist.map(p => p[1])));
+    for (const [name, v] of Object.entries(metric)) frames.push(frame(o.host, `${vendor}: ${name}`, v));
+    for (const pon of o.pons) {
+      const p = summary(o.onts, pon);
+      const pm = {'ONT total': p.total, 'ONT online': p.online, 'ONT offline (includes dying gasp)': p.offline, 'ONT with low Rx': p.low};
+      for (const [name, v] of Object.entries(pm)) frames.push(frame(o.host, `PON ${pon}: ${name}`, v));
+      if (p.worst !== undefined) frames.push(frame(o.host, `PON ${pon}: worst ONT Rx`, p.worst));
+    }
+    if (vendor === 'Huawei') [['0.7 H802SCUN', 9], ['0.5 H903GPHF', 14]].forEach(([b, c], k) => frames.push(
+      frame(o.host, `Board ${b}: cpu`, times.map(() => +(c + rnd() * 4).toFixed(0))), frame(o.host, `Board ${b}: temperature`, 31 + k * 3)));
+    else frames.push(frame(o.host, 'VSOL: CPU utilization', times.map(() => +(4 + rnd() * 6).toFixed(0))));
+  }
+  return frames;
+}
+function oltPanel() {
+  const root = document.getElementById('oltpanel');
+  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  root.classList.toggle('ol-dark', dark);
+  const olts = OP.model(oltSeries(Date.now()), Date.now());
+  root.innerHTML = OP.html(olts);
+  root.querySelectorAll('.ol-fig').forEach(el => chart(el, () => { const o = olts[el.dataset.i]; if (o) OP.drawSpark(el, o); }));
+}
 
 // Radioenlaces: el mismo código del panel Business Text de Grafana, alimentado con series ficticias.
 const RADIO = [
@@ -338,16 +388,16 @@ function radioSeries(now) {
   return frames;
 }
 function radio() {
-  LINKS.splice(0, LINKS.length, ...RADIO);
+  RP.LINKS.splice(0, RP.LINKS.length, ...RADIO);
   const root = document.getElementById('radio');
   const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
   root.classList.toggle('lr-dark', dark);
-  const links = model(radioSeries(Date.now()), Date.now());
-  root.innerHTML = html(links);
+  const links = RP.model(radioSeries(Date.now()), Date.now());
+  root.innerHTML = RP.html(links);
   root.querySelectorAll('.lr-head a').forEach(a => a.setAttribute('href', '#radioenlaces'));
   root.querySelectorAll('.lr-path,.lr-fig').forEach(el => chart(el, () => {
     const l = links[el.dataset.i];
-    if (l) el.dataset.chart ? drawChart(el, l) : drawPath(el, l);
+    if (l) el.dataset.chart ? RP.drawChart(el, l) : RP.drawPath(el, l);
   }));
 }
 
@@ -363,10 +413,12 @@ const TEMPLATES = [
 document.getElementById('tpl').innerHTML = TEMPLATES.map(([name, sub, list, tags]) => `<div class="panel"><h3>${esc2(name)}</h3><div class="mute">${esc2(sub)}</div><ul>${list.map(x => `<li>${esc2(x)}</li>`).join('')}</ul>${tags.map(t => `<span class="tag">${esc2(t)}</span>`).join('')}</div>`).join('');
 
 // ------------------------------------------------------------------ navegación por pestañas (#vista)
-const VIEWS = ['inicio', 'radioenlaces', 'olt', 'olt-detalle', 'plantillas'];
+const VIEWS = ['inicio', 'radioenlaces', 'olt-panel', 'olt', 'olt-detalle', 'plantillas'];
 const rendered = new Set();
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  // #vista o #olt-detalle?var-olt=<equipo>&var-pon=<PON> (los enlaces del panel de OLT, como en Grafana).
+  const [h0, qs] = location.hash.slice(1).split('?');
+  const v = VIEWS.includes(h0) ? h0 : 'inicio';
   for (const id of VIEWS) document.getElementById('v-' + id).hidden = id !== v;
   document.querySelectorAll('#tabs a').forEach(a => {
     const on = a.getAttribute('href') === '#' + v;
@@ -377,8 +429,14 @@ function route() {
   if (v === 'inicio') home();
   if (v === 'radioenlaces') radio();
   if (v === 'olt' && !rendered.has(v)) { oltRows(); rendered.add(v); }
-  if (v === 'olt-detalle' && !rendered.has(v)) { fillPons(); rendered.add(v); }
-  else if (v === 'olt-detalle') detail();
+  if (v === 'olt-panel') oltPanel();
+  if (v === 'olt-detalle') {
+    const params = new URLSearchParams(qs || ''), chosen = OLTS.find(o => o.host === params.get('var-olt'));
+    if (chosen) selOlt.value = chosen.id;
+    if (chosen || !rendered.has(v)) { fillPons(); rendered.add(v); }
+    if (current().pons.includes(params.get('var-pon'))) selPon.value = params.get('var-pon');
+    detail();
+  }
   window.scrollTo(0, 0);
 }
 // Menú hamburguesa (pantallas angostas): abre y cierra la lista de vistas; se cierra al elegir, con Escape o al tocar fuera.

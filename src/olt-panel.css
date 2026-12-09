@@ -1,0 +1,54 @@
+.ol{--panel:#ffffff;--line:#dcdee2;--ink:#24292e;--mute:#6e7178;--ok:#1a7f37;--warn:#c4620a;--bad:#d1253c;--brand:#1f60c4;font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;color:var(--ink);padding:4px 2px 8px}
+.ol.ol-dark{--panel:#181b1f;--line:#2c3235;--ink:#d8d9da;--mute:#8e8e9a;--ok:#73bf69;--warn:#ff9830;--bad:#f2495c;--brand:#5794f2}
+.ol *{box-sizing:border-box;min-width:0}
+.ol-finding{font-size:clamp(20px,2.4vw,28px);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-weight:700}
+.ol-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.ol-kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+.ol-kpi span{display:block;color:var(--mute);font-size:12px}
+.ol-kpi b{font-size:24px;letter-spacing:-.02em;white-space:nowrap}
+.ol-kpi small{color:var(--mute);margin-left:6px;font-size:12px}
+.ol-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.ol-cards{grid-template-columns:minmax(0,1fr)}}
+.ol-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column}
+.ol-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 12px 0;flex-wrap:wrap}
+.ol-head h2{font-size:20px;margin:0;letter-spacing:-.01em}
+.ol-head h2 small{font-size:13px;font-weight:400;color:var(--mute)}
+.ol-head a{color:inherit;text-decoration:none}
+.ol-head a:hover{text-decoration:underline}
+.ol-state{font-size:12px;font-weight:600;white-space:nowrap}
+.ol-meta{padding:0 12px;color:var(--mute);font-size:12px}
+.ol-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:10px 12px;align-items:center}
+@media(max-width:520px){.ol-main{grid-template-columns:minmax(0,1fr)}}
+.ol-big b{display:block;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.ol-big span{color:var(--mute);font-size:13px}
+.ol-big small{color:var(--mute);font-size:12px}
+.ol-av{height:8px;border-radius:4px;background:color-mix(in srgb,var(--bad) 35%,transparent);margin:8px 0 3px;overflow:hidden}
+.ol-av i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.ol-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.ol-facts>div{background:var(--panel);padding:6px 10px}
+.ol-facts span{display:block;color:var(--mute);font-size:11px}
+.ol-facts b{font-size:18px;white-space:nowrap}
+.ol-facts b small{font-size:12px;font-weight:400;color:var(--mute)}
+.ol-spark,.ol-ponwrap{padding:4px 12px 0}
+.ol h3{font-size:12px;font-weight:600;margin:0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ol h3 span{font-weight:400;color:var(--mute)}
+.ol-fig{position:relative;height:64px;margin-top:4px}
+.ol-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ol-area{fill:var(--ok);opacity:.14}
+.ol-line{fill:none;stroke:var(--ok);stroke-width:2}
+.ol-dot{fill:var(--bad)}
+.ol-note{font:500 11px Inter,sans-serif;fill:var(--bad)}
+.ol-last{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.ol-pons{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:4px;margin:6px 0 10px}
+.ol-pon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;border-radius:3px;text-decoration:none;color:var(--ink);border:1px solid transparent;line-height:1.2}
+.ol-pon span{font-size:10px;color:var(--mute);white-space:nowrap}
+.ol-pon b{font-size:14px;font-variant-numeric:tabular-nums}
+.ol-pon:hover{border-color:var(--ink)}
+.ol-b-ok{background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.ol-b-warn{background:color-mix(in srgb,var(--warn) 24%,transparent)}
+.ol-b-bad{background:color-mix(in srgb,var(--bad) 30%,transparent)}
+.ol-b-none{background:color-mix(in srgb,var(--line) 60%,transparent)}
+.ol-hw{margin-top:auto;padding:8px 12px 10px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:11px;border-top:1px solid var(--line)}
+.ol-hw b{color:var(--ink);font-weight:500}
+.ol-empty{color:var(--mute);font-size:12px}
+.ol-ok{color:var(--ok)}.ol-warn{color:var(--warn)}.ol-bad{color:var(--bad)}.ol-none{color:var(--mute)}
