@@ -3,7 +3,7 @@
 Demostración interactiva del monitoreo de la red de acceso de un proveedor de internet: OLT GPON y radioenlaces
 troncales, con plantillas de Zabbix por modelo de equipo y tableros de Grafana.
 
-**Ver la demo:** https://llancunetsolutions.github.io/zabbix-grafana-demo/
+**Ver la demo:** https://llancunetsolutions.github.io/grafana-zabbix/
 
 Todos los datos son ficticios y se generan en el navegador: nodos, abonados, direcciones IP (rango de documentación
 192.0.2.0/24) y valores. Ningún equipo real está conectado a esta página.
@@ -30,18 +30,6 @@ Todos los datos son ficticios y se generan en el navegador: nodos, abonados, dir
 ```
 node build.cjs
 node test.cjs
-```
-
-## Consola en Zabbix (widget Network)
-
-`widget.html` muestra la consola de OLT y de radioenlaces dentro de Zabbix con el widget **Network** de
-**LAKA Soluciones Tecnológicas** (GPLv3), adaptado por Llancunet Solutions. Se ejecuta el JavaScript y el CSS reales
-del widget (`vendor/laka-network/`, con su licencia); el HTML lo generó su propio controlador PHP a partir de datos
-ficticios con las mismas claves que crean las plantillas. Para regenerarlo hace falta PHP 8.3 y la carpeta `ui/` del
-código fuente de Zabbix 7.4:
-
-```
-PHP_BIN=<php> ZABBIX_UI=<zabbix/ui> WIDGET_DIR=<laka-network-switch> node widget/build-widget.cjs
 ```
 
 ## Contacto
