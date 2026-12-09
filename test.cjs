@@ -11,7 +11,7 @@ const elements = new Map(), written = [];
 function element(key) {
   if (elements.has(key)) return elements.get(key);
   const el = {key, dataset: {}, hidden: false, value: '', clientWidth: 640, clientHeight: 180, _html: '', textContent: '',
-    classList: {toggle() {}, add() {}, remove() {}}, style: {}, addEventListener() {}, setAttribute() {},
+    classList: {toggle() {}, add() {}, remove() {}, contains: () => false}, style: {}, addEventListener() {}, setAttribute() {}, contains: () => false,
     querySelector: sel => element(key + ' ' + sel), querySelectorAll: () => []};
   Object.defineProperty(el, 'innerHTML', {get: () => el._html, set: v => { el._html = v; written.push([key, v]); }});
   elements.set(key, el);
@@ -20,7 +20,7 @@ function element(key) {
 const location = {hash: ''};
 const listeners = {};
 const sandbox = {
-  document: {getElementById: id => element('#' + id), querySelector: sel => element(sel), querySelectorAll: () => [],
+  document: {getElementById: id => element('#' + id), querySelector: sel => element(sel), querySelectorAll: () => [], addEventListener() {},
     documentElement: {dataset: {}}},
   location, addEventListener: (type, fn) => { listeners[type] = fn; }, window: {scrollTo() {}},
   matchMedia: () => ({matches: true, addEventListener() {}}), setInterval() {}, ResizeObserver: class { observe() {} disconnect() {} },

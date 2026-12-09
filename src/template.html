@@ -20,12 +20,24 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 a{color:var(--brand)}
 .top{position:sticky;top:0;z-index:5;background:var(--top);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.bar{display:flex;align-items:center;gap:16px;padding:8px max(2vw,16px);flex-wrap:wrap}
+.bar{position:relative;display:flex;align-items:center;gap:16px;padding:8px max(2vw,16px);flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
 .brand svg{flex:none}
 .brand small{font-weight:400;color:var(--mute);font-size:13px}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
-.tabs a{padding:8px 12px;border-radius:4px;color:var(--mute);text-decoration:none;white-space:nowrap;font-weight:500}
+.tabs a{flex:none;padding:8px 12px;border-radius:4px;color:var(--mute);text-decoration:none;white-space:nowrap;font-weight:500}
+.menu{display:none;align-items:center;gap:8px;margin-left:auto;font:inherit;font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;padding:8px 12px;min-height:44px;cursor:pointer}
+.menu svg{flex:none}
+@media(max-width:860px){
+.bar{flex-wrap:nowrap;gap:10px}
+.brand small{display:none}
+.menu{display:flex}
+.live{display:none}
+.tabs{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--top);border-bottom:1px solid var(--line);padding:6px max(2vw,16px) 10px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+.tabs.open{display:flex}
+.tabs a{padding:12px;font-size:16px;border-radius:4px}
+.demo{font-size:12px}
+}
 .tabs a:hover{color:var(--ink);background:color-mix(in srgb,var(--line) 50%,transparent)}
 .tabs a.on{color:var(--ink);background:color-mix(in srgb,var(--brand) 16%,transparent)}
 .live{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -87,7 +99,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <header class="top">
   <div class="bar">
     <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M6 20V9l6-5 6 5v11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 13a4 4 0 0 1 6 0M7 10.5a7 7 0 0 1 10 0" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linecap="round"/></svg>Llancunet <small>Monitoreo de red</small></div>
-    <nav class="tabs" id="tabs">
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="tabs"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="menu-label">Inicio</span></button>
+    <nav class="tabs" id="tabs" aria-label="Vistas">
       <a href="#inicio">Inicio</a><a href="#radioenlaces">Radioenlaces</a><a href="#olt">OLT · Resumen</a><a href="#olt-detalle">OLT · Detalle</a><a href="#plantillas">Plantillas Zabbix</a>
     </nav>
     <span class="live">● <b>en vivo</b> · actualizado <span id="clock">—</span></span>
@@ -355,7 +368,12 @@ const rendered = new Set();
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
   for (const id of VIEWS) document.getElementById('v-' + id).hidden = id !== v;
-  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  document.querySelectorAll('#tabs a').forEach(a => {
+    const on = a.getAttribute('href') === '#' + v;
+    a.classList.toggle('on', on);
+    if (on) document.getElementById('menu-label').textContent = a.textContent;
+  });
+  setMenu(false);
   if (v === 'inicio') home();
   if (v === 'radioenlaces') radio();
   if (v === 'olt' && !rendered.has(v)) { oltRows(); rendered.add(v); }
@@ -363,6 +381,13 @@ function route() {
   else if (v === 'olt-detalle') detail();
   window.scrollTo(0, 0);
 }
+// Menú hamburguesa (pantallas angostas): abre y cierra la lista de vistas; se cierra al elegir, con Escape o al tocar fuera.
+const menu = document.getElementById('menu'), tabs = document.getElementById('tabs');
+function setMenu(open) { tabs.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); }
+menu.addEventListener('click', e => { e.stopPropagation(); setMenu(!tabs.classList.contains('open')); });
+tabs.addEventListener('click', () => setMenu(false));
+document.addEventListener('click', e => { if (!tabs.contains(e.target)) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 addEventListener('hashchange', route);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => location.hash.slice(1) === 'radioenlaces' && radio());
 const tick = () => { document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'}); };
