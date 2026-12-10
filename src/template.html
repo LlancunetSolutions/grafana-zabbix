@@ -73,6 +73,14 @@ h1{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;margi
 .bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
 .pick{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}
 .pick label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.pick .narrow{min-width:0;width:130px}
+.sect{font-size:15px;margin:22px 0 0}
+.pw-bands{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.pw-bands button{font:inherit;font-size:12px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:4px;padding:3px 9px;cursor:pointer}
+.pw-bands button.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,transparent)}
+.pw-foot{font-size:12px;margin-top:6px}
+.bars.hist{max-height:420px}
+.bars.hist div.out{opacity:.35}
 select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:6px 8px;min-width:200px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -147,6 +155,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <label>OLT<select id="sel-olt"></select></label>
       <label>PON<select id="sel-pon"></select></label>
       <label>Buscar abonado<input id="sel-q" type="search" placeholder="Nombre o número"></label>
+      <label>Potencia<select id="sel-pw" class="narrow"><option value="rx">Rx ONT</option><option value="olt">Rx OLT</option></select></label>
+      <label>Rx desde (dBm)<input id="sel-min" class="narrow" type="number" step="0.5" value="-40" list="rx-steps"></label>
+      <label>Rx hasta (dBm)<input id="sel-max" class="narrow" type="number" step="0.5" value="0" list="rx-steps"></label>
+      <datalist id="rx-steps"><option value="-40"><option value="-30"><option value="-28"><option value="-27"><option value="-25"><option value="-20"><option value="0"></datalist>
     </div>
     <div class="stats" id="det-stats"></div>
     <div class="row">
@@ -156,6 +168,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     <div class="row">
       <div class="panel"><h3 id="pon-head">ONT del PON</h3><div class="scroll" style="max-height:420px"><table id="ont-table"><thead><tr><th data-k="name">Abonado</th><th data-k="id">ONT</th><th data-k="st">Estado</th><th data-k="rx">Rx ONT</th><th data-k="olt">Rx OLT</th><th data-k="km">Distancia</th></tr></thead><tbody></tbody></table></div></div>
       <div class="panel"><h3>Rx de las ONT del PON <span>últimas 24 h, dBm</span></h3><div class="fig" style="height:400px" data-chart="pon-rx"></div></div>
+    </div>
+    <h2 class="sect">Filtro por potencia · toda la OLT</h2>
+    <div class="row">
+      <div class="panel"><h3 id="pw-head">ONT de la OLT en el rango</h3><div class="pw-bands" id="pw-bands"></div><div class="scroll" style="max-height:420px"><table id="pw-table"><thead><tr><th>Abonado</th><th>PON</th><th>ONT</th><th>Estado</th><th>Rx ONT</th><th>Rx OLT</th></tr></thead><tbody></tbody></table></div><div class="mute pw-foot" id="pw-foot"></div></div>
+      <div class="panel"><h3 id="pw-hist-head">Distribución de Rx <span>ONT en línea, 1 dB por barra</span></h3><div class="bars hist" id="pw-hist"></div></div>
     </div>
   </section>
 
@@ -201,11 +218,11 @@ for (const o of OLTS) {
   o.onts = [];
   for (const pon of o.pons) {
     const n = Math.round(o.per[0] + rnd() * (o.per[1] - o.per[0]));
-    const loss = -16 - rnd() * 4;
+    const loss = -17 - rnd() * 4.5;
     for (let id = 0; id < n; id++) {
       // Red sana: 98 % en línea y potencias estables; algunas ONT sueltas lejos o con conectores sucios.
       const r = rnd(), st = r < 0.982 ? 1 : r < 0.993 ? 2 : 3;
-      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 1.7 - (rnd() < 0.012 ? 6 : 0)));
+      const rx = Math.max(-31, Math.min(-12, loss + gauss() * 1.7 - (rnd() < 0.03 ? 5 : 0)));
       const ont = {pon, id, name: 'Abonado ' + (++abonado), st, rx: st === 1 ? +rx.toFixed(2) : undefined,
         olt: st === 1 ? +(rx - 3.5 + gauss() * 0.8).toFixed(2) : undefined, km: +(0.4 + rnd() * 9).toFixed(2),
         cause: st === 1 ? '' : CAUSES[st === 3 ? 1 : Math.floor(rnd() * CAUSES.length)]};
@@ -322,7 +339,43 @@ function detail() {
   const el = document.querySelector('[data-chart=pon-rx]');
   const list = o.onts.filter(x => x.pon === pon && x.hist.some(v => v !== null));
   chart(el, () => lineChart(el, list.map(x => ({points: x.hist.map((v, i) => [HOURS[i], v]), color: `var(--${rxClass(x.rx) === 'mute' ? 'bad' : rxClass(x.rx)})`, width: 1.4, opacity: .75})), {unit: ''}));
+  powerFilter();
 }
+// Filtro por potencia de toda la OLT: como el tablero de Grafana, con las variables Potencia, Rx desde y Rx hasta
+// (lista con valores sugeridos y valor libre) y la transformación «Filtrar por valor» sobre el último valor de cada ONT.
+const selPw = document.getElementById('sel-pw'), selMin = document.getElementById('sel-min'), selMax = document.getElementById('sel-max');
+const PW_BANDS = [['Todas', -40, 0], ['Bueno (> −25)', -25, 0], ['Advertencia (−25 a −27)', -27, -25], ['Crítico (≤ −27)', -40, -27]];
+function powerFilter() {
+  const o = current(), key = selPw.value, label = key === 'rx' ? 'Rx ONT' : 'Rx OLT';
+  let lo = parseFloat(selMin.value), hi = parseFloat(selMax.value);
+  if (!isFinite(lo)) lo = -40; if (!isFinite(hi)) hi = 0; if (lo > hi) [lo, hi] = [hi, lo];
+  const read = o.onts.filter(x => x[key] !== undefined);
+  const rows = read.filter(x => x[key] >= lo && x[key] <= hi).sort((a, b) => a[key] - b[key]);
+  document.getElementById('pw-head').innerHTML = `ONT de ${esc2(o.name)} con ${label} entre ${lo} y ${hi} dBm <span>último valor</span>`;
+  document.getElementById('pw-bands').innerHTML = PW_BANDS.map(([n, a, b]) => {
+    const c = read.filter(x => x[key] >= a && x[key] <= b).length;
+    return `<button type="button" data-a="${a}" data-b="${b}" class="${a === lo && b === hi ? 'on' : ''}">${esc2(n)} · ${fmt(c)}</button>`;
+  }).join('');
+  const limit = 300;
+  document.querySelector('#pw-table tbody').innerHTML = rows.slice(0, limit).map(x => `<tr><td>${esc2(x.name)}</td><td>${esc2(x.pon)}</td><td class="n">${x.id}</td>
+    <td><span class="chip ${STATUS[x.st][1]}">${STATUS[x.st][0]}</span></td>
+    <td class="n ${rxClass(x.rx)}">${x.rx === undefined ? '—' : x.rx.toFixed(2)}</td><td class="n">${x.olt === undefined ? '—' : x.olt.toFixed(2)}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="mute">Ninguna ONT en ese rango.</td></tr>';
+  document.getElementById('pw-foot').textContent = `${fmt(rows.length)} de ${fmt(read.length)} ONT con lectura` + (rows.length > limit ? ` · se muestran las ${limit} de menor potencia` : '');
+  const vals = read.map(x => x[key]), top = Math.ceil(Math.max(...vals)), bottom = Math.floor(Math.min(...vals));
+  const hist = [];
+  for (let d = top; d > bottom; d--) hist.push([`${d - 1} a ${d}`, vals.filter(v => v > d - 1 && v <= d).length, d]);
+  const peak = Math.max(1, ...hist.map(h => h[1]));
+  // Barras de 1 dB coloreadas por umbral; las que quedan fuera del rango elegido, atenuadas.
+  document.getElementById('pw-hist').innerHTML = hist.map(([name, n, d]) => `<div class="${d <= lo || d - 1 >= hi ? 'out' : ''}"><span>${esc2(name)}</span><i><b class="${rxClass(d - 0.5)}" style="width:${Math.max(n ? 2 : 0, n / peak * 100)}%;background:currentColor"></b></i><em class="${rxClass(d - 0.5)}">${fmt(n)}</em></div>`).join('');
+  document.getElementById('pw-hist-head').innerHTML = `Distribución de ${label} <span>${fmt(read.length)} ONT con lectura, 1 dB por barra</span>`;
+}
+document.getElementById('pw-bands').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  selMin.value = b.dataset.a; selMax.value = b.dataset.b; powerFilter();
+});
+[selPw, selMin, selMax].forEach(el => el.addEventListener('input', powerFilter));
 selOlt.addEventListener('change', fillPons);
 selPon.addEventListener('change', detail);
 selQ.addEventListener('input', detail);
