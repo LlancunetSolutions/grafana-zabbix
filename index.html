@@ -42,7 +42,10 @@ a{color:var(--brand)}
 .tabs a.on{color:var(--ink);background:color-mix(in srgb,var(--brand) 16%,transparent)}
 .live{font-size:12px;color:var(--mute);white-space:nowrap}
 .live b{color:var(--ok)}
-.demo{background:color-mix(in srgb,var(--warn) 14%,var(--top));color:var(--ink);font-size:12px;padding:5px max(2vw,16px)}
+.demo{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:color-mix(in srgb,var(--warn) 14%,var(--top));color:var(--ink);font-size:12px;padding:5px max(2vw,16px)}
+.back-laka{display:inline-flex;align-items:center;flex:none;min-height:36px;padding:6px 10px;border:1px solid var(--brand);border-radius:4px;color:var(--brand);background:var(--top);font-size:13px;font-weight:600;text-decoration:none}
+.back-laka:hover{background:color-mix(in srgb,var(--brand) 14%,var(--top))}
+.back-laka:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
 main{padding:16px max(2vw,16px,env(safe-area-inset-left,0px)) 40px;max-width:1600px;margin:0 auto}
 .view[hidden]{display:none!important}
 h1{font-size:clamp(22px,2.6vw,30px);line-height:1.15;letter-spacing:-.02em;margin:4px 0 6px}
@@ -230,7 +233,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     </nav>
     <span class="live">● <b>en vivo</b> · actualizado <span id="clock">—</span></span>
   </div>
-  <div class="demo">Demostración con datos ficticios: nodos, abonados, direcciones IP y valores son simulados. Así se ve la solución sobre Zabbix 7.4 y Grafana 13 en una red real.</div>
+  <div class="demo"><a class="back-laka" href="https://llancunetsolutions.github.io/laka-dashboards/">← Volver a dashboards de LAKA</a><span>Demostración con datos ficticios: nodos, abonados, direcciones IP y valores son simulados. Así se ve la solución sobre Zabbix 7.4 y Grafana 13 en una red real.</span></div>
 </header>
 
 <main>
@@ -748,7 +751,7 @@ function detail() {
 // Filtro por potencia de toda la OLT: como el tablero de Grafana, con las variables Potencia, Rx desde y Rx hasta
 // (lista con valores sugeridos y valor libre) y la transformación «Filtrar por valor» sobre el último valor de cada ONT.
 const selPw = document.getElementById('sel-pw'), selMin = document.getElementById('sel-min'), selMax = document.getElementById('sel-max');
-const PW_BANDS = [['Todas', -40, 0], ['Bueno (> −25)', -25, 0], ['Bajo (−25 a −27)', -27, -25], ['Crítico (≤ −27)', -40, -27]];
+const PW_BANDS = [['Todas', -40, 0], ['Bueno (> −25)', -25, 0], ['Advertencia (−25 a −27)', -27, -25], ['Crítico (≤ −27)', -40, -27]];
 function powerFilter() {
   const o = current(), key = selPw.value, label = key === 'rx' ? 'Rx ONT' : 'Rx OLT';
   let lo = parseFloat(selMin.value), hi = parseFloat(selMax.value);

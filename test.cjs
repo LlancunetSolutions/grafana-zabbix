@@ -3,9 +3,9 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const page = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const script = page.match(/<script>\n([\s\S]*)<\/script>/)[1];
-// Marca anterior del widget de Zabbix: la demo es de Llancunet y no debe mencionarla.
-const OLD_BRAND = new RegExp(String.fromCharCode(108, 97, 107, 97), 'i');
-assert.ok(!OLD_BRAND.test(page), 'la demo no debe mencionar la marca anterior');
+// Both demos retain the company branding and expose a direct return to LAKA.
+assert.match(page, /Llancunet Solutions/);
+assert.match(page, /<a class="back-laka" href="https:\/\/llancunetsolutions\.github\.io\/laka-dashboards\/">← Volver a dashboards de LAKA<\/a>/);
 
 const elements = new Map(), written = [];
 function element(key) {
@@ -53,4 +53,4 @@ assert.ok(!written.some(([, v]) => /undefined|NaN/.test(v.replace(/data-[a-z-]+=
 console.log('título OLT:', elements.get('#olt-title').textContent);
 console.log('panel de OLT:', text('#oltpanel').match(/<h1[^>]*>([^<]*)/)[1]);
 console.log('radioenlaces:', text('#radio').match(/<h1[^>]*>([^<]*)/)[1]);
-console.log('PASS: las seis vistas se generan sin errores, sin "undefined" ni "NaN" y sin mencionar la marca anterior.');
+console.log('PASS: las seis vistas se generan sin errores, sin "undefined" ni "NaN" y con regreso a LAKA.');
